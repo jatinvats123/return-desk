@@ -7,7 +7,7 @@ export interface DeskCode {
   assetId: string
 }
 
-export type DeskCodeError = 'empty' | 'link' | 'receipt' | 'version' | 'format' | 'unknown-desk' | 'unknown-asset'
+export type DeskCodeError = 'empty' | 'link' | 'receipt' | 'request' | 'version' | 'format' | 'unknown-desk' | 'unknown-asset'
 
 export type DeskCodeResult = { ok: true; value: DeskCode } | { ok: false; error: DeskCodeError; message: string }
 
@@ -20,6 +20,8 @@ const MESSAGES: Record<DeskCodeError, string> = {
   empty: 'Enter or scan a tag code.',
   link: 'That is a link, not a Return Desk tag. Links are never opened.',
   receipt: 'That is a loan receipt, not an item tag. Scan the tag on the item first.',
+  request:
+    'That is a borrowing request, not an item tag. Scan the item tag first, then use Scan borrower request in Prepare an offer.',
   version: 'This tag version is not supported. Ask desk staff.',
   format: 'Not a Return Desk tag. Codes look like rd:v1:desk1:PB-07.',
   'unknown-desk': 'This tag belongs to a desk that is not set up in this app.',
@@ -35,6 +37,7 @@ export function parseDeskCode(raw: string): DeskCodeResult {
   const text = raw.trim()
   if (!text) return fail('empty')
   if (text.startsWith('rd:receipt:')) return fail('receipt')
+  if (text.startsWith('rd:req:')) return fail('request')
   if (text.length > MAX_LENGTH) return fail('format')
   if (LINK.test(text)) return fail('link')
   if (text.startsWith('rd:') && !text.startsWith('rd:v1:')) return fail('version')

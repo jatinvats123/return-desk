@@ -17,13 +17,22 @@ export function useLoanReader(): LoanReader {
   return reader
 }
 
-export function useActiveLoan(item: { deskId: string; assetId: string } | null) {
+/**
+ * The item's active loan. `refetchInterval` turns on bounded foreground polling for a caller that is waiting for an
+ * offer; it is never on by default, and React Query stops it when the last observer unmounts.
+ */
+export function useActiveLoan(
+  item: { deskId: string; assetId: string } | null,
+  { refetchInterval = false }: { refetchInterval?: number | false } = {},
+) {
   const reader = useLoanReader()
   return useQuery({
     queryKey: ['loan', 'item', item?.deskId, item?.assetId],
     enabled: !!item,
     queryFn: () => reader.getActiveLoan(item!),
     retry: false,
+    refetchInterval: item ? refetchInterval : false,
+    refetchIntervalInBackground: false,
   })
 }
 
