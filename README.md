@@ -190,4 +190,4 @@ During the **1–15 December 2026** build window, I built the CoinGecko pricing 
 
 **Next step** · Test a shift change at a real event before submitting to the Solana dApp Store. Can a new volunteer spot the old slip and refund the right loan without help? A worker still has to inspect each unit and approve its return. The first event pilot is pending.
 
-Built by [Jatin Vats](https://x.com/Jatiiiin0) · [GitHub](https://github.com/jatinvats123/return-desk) · [Release and APK checksum](https://github.com/jatinvats123/return-desk/releases/latest)
+Built by Jatin Vats · [@Jatiiiiin0](https://x.com/Jatiiiiin0) · [GitHub](https://github.com/jatinvats123/return-desk) · [Release and APK checksum](https://github.com/jatinvats123/return-desk/releases/latest)
