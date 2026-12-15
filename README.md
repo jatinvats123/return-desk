@@ -92,29 +92,29 @@ Staff returns (the step that actually moves tokens back) need the registered wor
 
 ## How Return Desk meets the judging criteria
 
-| Criterion (from the track page) | What Return Desk does | Check it here |
-|---|---|---|
-| **Usefulness:** a real problem for a specific user | A deposit desk has to answer "how much goes back, to which wallet?" across shift changes, dead phones and old slips. Return Desk answers it with one scan and an on-chain record, so the borrower never has to sign at return. | [The problem](#the-problem-in-one-scene) · [Feature tour](#feature-tour) |
-| **CoinGecko data at work:** the data drives the product | CoinGecko sets the **deposit size** (live price), decides **which durations the desk may offer** (168 hourly candles → worst-case drawdown over each loan window), gates on **liquidity** (reserve and 24 h volume) and checks **freshness** (last trade ≤ 120 s). Without CoinGecko, no new loan can be priced. | [How CoinGecko API is used](#how-coingecko-api-is-used) · [`service/src/market.ts`](service/src/market.ts) · [`service/src/policy.ts`](service/src/policy.ts) |
-| **Execution:** works end to end, and judges run connect and sign | Signed ARM64 APK. Live HTTPS backend. A deployed devnet program with **verified on-chain bytes**. A real **worker-only refund on devnet**. 567 app tests, 40 backend tests, 24 program scenarios. | [Proof](#proof-it-works) · [Run it yourself](#setup) |
-| **Solana integration:** meaningful MWA or Seeker Connect use | A native Rust program with per-loan vaults, worker-authorized offers, exact funding and atomic refunds. **Seeker Connect / Mobile Wallet Adapter** for connecting, signing messages (check-in, borrowing request) and signing transactions (offer, fund, return). Receipts are verified against **finalized** devnet transactions. | [How Solana Mobile is used](#how-solana-mobile-is-used) · [`chain/src/program.rs`](chain/src/program.rs) |
-| **Design and demo:** clear mobile UX and a 3-minute story | Four tabs (Desk, Activity, Practice, Settings) in plain English. One-thumb flows with a camera fallback on every scan. Flows survive the wallet hand-off and resume where you left them. | [Screenshots](#screenshots) · [Demo video](https://youtu.be/1WYcLK3nuu8) |
-| **Bonus:** Seeker-specific | Deposits are priced against **SKR**, the Seeker token, using CoinGecko's on-chain SKR data. Built on the official **Seeker Connect** Expo template, with a release-signed APK. | [SKR pricing](#how-coingecko-api-is-used) · [Template provenance](mobile/docs/template-original-sha256.txt) |
+| Criterion | Return Desk, in one line |
+|---|---|
+| 🎯 **Usefulness** | One scan answers *"how much goes back, to which wallet?"*, even with a dead phone or an old slip. <br>→ [The problem](#the-problem-in-one-scene) · [Feature tour](#feature-tour) |
+| 📈 **CoinGecko data at work** | CoinGecko sets the **deposit**, picks the **safe loan durations** from hourly history, and gates on **liquidity** and **freshness**. No CoinGecko, no new loan. <br>→ [How it's used](#how-coingecko-api-is-used) · [`market.ts`](service/src/market.ts) · [`policy.ts`](service/src/policy.ts) |
+| ⚙️ **Execution** | Signed APK, live backend, deployed devnet program, a **real worker-only refund** on devnet. 567 app · 40 backend · 24 program tests. <br>→ [Proof](#proof-it-works) · [Run it yourself](#setup) |
+| 🔗 **Solana integration** | **Seeker Connect / MWA** for connecting and signing. A Rust program locks each deposit in its own vault and refunds the exact amount to the original wallet. <br>→ [How it's used](#how-solana-mobile-is-used) · [`program.rs`](chain/src/program.rs) |
+| 📱 **Design and demo** | Four plain-English tabs, one-thumb flows, a camera fallback on every scan, and a 2:30 demo on a real phone. <br>→ [Screenshots](#screenshots) · [Demo video](https://youtu.be/1WYcLK3nuu8) |
+| ⭐ **Bonus: Seeker** | Deposits are priced in **SKR**, the Seeker token, from CoinGecko's on-chain data. Built on the official Seeker Connect template. <br>→ [SKR pricing](#how-coingecko-api-is-used) · [Template provenance](mobile/docs/template-original-sha256.txt) |
 
 ### Submission requirements checklist
 
-| Requirement | Status |
+| Requirement | |
 |---|---|
-| Started from an official Solana Mobile template | ✅ Expo **Seeker Connect** template (`expo-kit-minimal`); provenance hashes in [`mobile/docs/template-original-sha256.txt`](mobile/docs/template-original-sha256.txt). Rebuilt into a new product, not a reskin. |
-| Native Android (no PWA or wrapped web app) | ✅ Expo / React Native 0.88, plus a custom native Kotlin module ([`mobile/plugins/wallet-session/`](mobile/plugins/wallet-session)) |
-| Working wallet flow (MWA / Seeker Connect) | ✅ Connect plus message signing, testable with an empty wallet. Transaction signing for staff and borrower roles. |
-| CoinGecko API at the core, attributed where shown | ✅ **Data provided by CoinGecko** sits next to every market number in the app |
-| API key never in the APK | ✅ Keys live only in the backend (Cloudflare Worker secrets). The app calls our HTTPS proxy. Nothing is committed (see [`.gitignore`](.gitignore)). |
-| Deployed (devnet or mainnet) | ✅ Program [`3YsC2nAK…a2sPk`](https://explorer.solana.com/address/3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk?cluster=devnet) on devnet; backend live over HTTPS |
-| Public repo, APK in README, demo ≤ 3 min | ✅ This repo · [APK](https://github.com/jatinvats123/return-desk/releases/latest) · [Video](https://youtu.be/1WYcLK3nuu8) |
-| Setup steps, `.env.example` with no real keys | ✅ [Setup](#setup) · [`mobile/.env.example`](mobile/.env.example) · [`service/dev-vars.example`](service/dev-vars.example) |
+| Official Solana Mobile template | ✅ Expo **Seeker Connect** (`expo-kit-minimal`) · [provenance](mobile/docs/template-original-sha256.txt) |
+| Native Android, not a PWA | ✅ Expo / React Native + a native [Kotlin module](mobile/plugins/wallet-session) |
+| Working wallet flow (MWA / Seeker Connect) | ✅ Connect and sign, works with an empty wallet |
+| CoinGecko API at the core, attributed | ✅ **Data provided by CoinGecko** next to every market number |
+| API key never in the APK | ✅ Keys stay in the backend ([`.gitignore`](.gitignore)) |
+| Deployed | ✅ [Devnet program](https://explorer.solana.com/address/3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk?cluster=devnet) · live HTTPS backend |
+| Public repo, APK, demo ≤ 3 min | ✅ [APK](https://github.com/jatinvats123/return-desk/releases/latest) · [Video (2:30)](https://youtu.be/1WYcLK3nuu8) |
+| Setup steps, example env files | ✅ [Setup](#setup) · [`mobile/.env.example`](mobile/.env.example) · [`service/dev-vars.example`](service/dev-vars.example) |
 | 2–4 screenshots | ✅ [Screenshots](#screenshots) |
-| Built from 1 Dec | ✅ All of it: [Built during the hackathon](#built-during-the-hackathon) |
+| Built from 1 Dec | ✅ [Built during the hackathon](#built-during-the-hackathon) |
 
 ---
 
