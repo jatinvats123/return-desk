@@ -1,0 +1,12 @@
+# Local-only bindings. Copy to service/.dev.vars (gitignored) for node --env-file=.dev.vars scripts/local-devnet.mjs.
+# Never commit real keys. Provider keys stay on the backend and never ship in the APK.
+LIVE_QUOTES=true
+COINGECKO_TIER=demo
+COINGECKO_API_KEY=
+JUPITER_API_KEY=
+DEMO_SKR_MINT=4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd
+DEMO_USDC_MINT=4txy3UBWonL5cUe6koC7EhpiDDksD9qcU4K32jeF5qCZ
+CHAIN_PROGRAM_ID=3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk
+CHAIN_DESK_ADDRESS=A5QA3oyauQpThVzzawuBdMeiSSf6hq5aLueRYyfddC8W
+CHAIN_DESK_AUTHORITY=9sXDY6n7tXcaZpu9wcP2Y3c2dq4iJvAqv5bVjnTG3Bat
+CHAIN_WORKER=C4kiUjMQzGsWDqfZorNJkFMCwnx62b4nBx4mTbamrZay

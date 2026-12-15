@@ -1,0 +1,11 @@
+# Copy to service/.dev.vars for a separately approved local live test.
+LIVE_QUOTES=false
+COINGECKO_TIER=demo
+COINGECKO_API_KEY=
+JUPITER_API_KEY=
+DEMO_SKR_MINT=
+DEMO_USDC_MINT=
+CHAIN_PROGRAM_ID=
+CHAIN_DESK_ADDRESS=
+CHAIN_DESK_AUTHORITY=
+CHAIN_WORKER=

@@ -1,0 +1,38 @@
+{
+  "practice": true,
+  "signingEnabled": false,
+  "proof": "local LiteSVM; no public deployment",
+  "cluster": "localnet",
+  "programId": "4TToyzih9PENewy8M33sNBBszJYgr4HPG4BpeBkEEMib",
+  "deskId": "desk1",
+  "assetId": "PB-07",
+  "loanId": "0100000000000000000000000000000000000000000000000000000000000000",
+  "status": "RETURNED",
+  "worker": "9hSR6S7WPtxmTojgo6GG3k4yDPecgJY292j7xrsUGWBu",
+  "borrower": "GyGKxMyg1p9SsHfm15MkNUu1u9TN2JtTspcdmrtGUdse",
+  "mint": "8SFqwqnq4whPhs8icwHA2hQg3hUoN1qrCLK1SBx3WKwe",
+  "decimals": 6,
+  "principalRaw": "5000000000",
+  "termHours": 4,
+  "quoteExpiresAt": "2027-01-15T08:01:00Z",
+  "fundedAt": "2027-01-15T08:00:00Z",
+  "dueAt": "2027-01-15T12:00:00Z",
+  "returnedAt": "2027-01-15T08:00:00Z",
+  "policyVersion": "pilot-v1",
+  "termsDigest": "60f5a15ba64786f9d310e518628be2505eb90c2cc64438f019330fc6bb9b3569",
+  "accounts": {
+    "admin": "AKnL4NNf3DGWZJS6cPknBuEGnVsV4A4m5tgebLHaRSZ9",
+    "desk": "FpFFCNoqkKWV3vuGvpEF9hQpto668skWyZUcxHrJUY6W",
+    "asset": "Hw9H8SgB1YAAMsPm5yEy2uPTwjmMc7bhJAtUom8MHBVm",
+    "loan": "AwKzZnUsPupCox2gxWhhivPQCqsYv1LEBaTwmt12kVkz",
+    "vault": "GEATHbvQmZ97AoFm4jGcwuu4AwkXy6bJZEEzfY3EyiVM",
+    "borrowerAta": "y43fnfx8gs2SUKspB9wF4WYWULRs3mVyB6TdS8PY8ox",
+    "demoSkrMint": "8SFqwqnq4whPhs8icwHA2hQg3hUoN1qrCLK1SBx3WKwe",
+    "demoUsdcMint": "AKkzLhjhyFtM9j7WAhbaqYpFe49cXeJBg2kzLRC2PnNa"
+  },
+  "localBalancesRaw": {
+    "borrower": "10000000000",
+    "vault": "0"
+  },
+  "activeLoan": null
+}

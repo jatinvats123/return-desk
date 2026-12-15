@@ -1,0 +1,28 @@
+# Return Desk root: private and generated state that must never be published.
+plan/progress.sqlite3*
+**/node_modules/
+*.log
+.claude/
+Return-Desk-Final-Kit.zip
+# Private keys, env and signing material anywhere
+**/.practice/
+**/*-keypair.json
+**/.dev.vars*
+**/.env
+**/.env*.local
+**/*.jks
+**/*.keystore
+**/*.p12
+**/*.pem
+# Competitor research: not part of the submission
+**/public-scan-15.csv
+
+# Internal planning, AI prompts and hand-off notes: kept locally, not published
+plan/
+final-kit/
+send/
+START-HERE.md
+mobile/ENHANCEMENTS.md
+mobile/JUDGE-HANDOFF.md
+service/JUDGE-HANDOFF.md
+review/

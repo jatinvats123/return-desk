@@ -1,0 +1,38 @@
+# Isolated candidate. Supply a unique namespace in the approved account before publishing.
+name = "return-desk-judge"
+main = "src/index.ts"
+compatibility_date = "2026-12-14"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+preview_urls = false
+send_metrics = false
+
+[vars]
+PUBLIC_JUDGE = "true"
+LIVE_QUOTES = "true"
+COINGECKO_TIER = "pro"
+# SOLANA_DEVNET_RPC_URL and SOLANA_MAINNET_RPC_URL (read-only route slot check) are secrets: dedicated HTTPS endpoints,
+# because public Solana RPC refuses Cloudflare egress.
+# Public devnet values from integration/prepared-loan.json (not secrets). Provider keys are Wrangler secrets only.
+DEMO_SKR_MINT = "4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd"
+DEMO_USDC_MINT = "4txy3UBWonL5cUe6koC7EhpiDDksD9qcU4K32jeF5qCZ"
+CHAIN_PROGRAM_ID = "3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk"
+CHAIN_DESK_ADDRESS = "A5QA3oyauQpThVzzawuBdMeiSSf6hq5aLueRYyfddC8W"
+CHAIN_DESK_AUTHORITY = "9sXDY6n7tXcaZpu9wcP2Y3c2dq4iJvAqv5bVjnTG3Bat"
+CHAIN_WORKER = "C4kiUjMQzGsWDqfZorNJkFMCwnx62b4nBx4mTbamrZay"
+
+[[ratelimits]]
+name = "REQUEST_LIMITER"
+namespace_id = "6418788"
+
+[ratelimits.simple]
+limit = 10
+period = 60
+
+[[ratelimits]]
+name = "PRICING_LIMITER"
+namespace_id = "6418789"
+
+[ratelimits.simple]
+limit = 60
+period = 60

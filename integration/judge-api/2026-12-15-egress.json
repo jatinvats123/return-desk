@@ -1,0 +1,46 @@
+{
+  "node": [
+    {
+      "name": "solana-devnet",
+      "status": 200,
+      "milliseconds": 1320
+    },
+    {
+      "name": "solana-mainnet-read",
+      "status": 200,
+      "milliseconds": 307
+    },
+    {
+      "name": "coingecko-demo",
+      "status": 200,
+      "milliseconds": 1623
+    },
+    {
+      "name": "jupiter",
+      "status": 400,
+      "milliseconds": 221
+    }
+  ],
+  "workerd": [
+    {
+      "name": "solana-devnet",
+      "status": 403,
+      "milliseconds": 1281
+    },
+    {
+      "name": "solana-mainnet-read",
+      "status": 403,
+      "milliseconds": 245
+    },
+    {
+      "name": "coingecko-demo",
+      "status": 403,
+      "milliseconds": 315
+    },
+    {
+      "name": "jupiter",
+      "status": 400,
+      "milliseconds": 150
+    }
+  ]
+}

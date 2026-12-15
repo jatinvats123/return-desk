@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "framework": "native-solana",
+  "sourceSha256": "a2c422bccad98b6dedbea2cc05a3bcb78e8d928a7dd961cb2ae43889c4f4b827",
+  "encoding": "opcode u8, packed fields, little-endian integers, fixed ASCII zero padding",
+  "accountSizes": {
+    "desk": 152,
+    "asset": 88,
+    "loan": 308
+  },
+  "loanFields": [
+    {
+      "name": "magic",
+      "type": "bytes8",
+      "offset": 0,
+      "size": 8
+    },
+    {
+      "name": "status",
+      "type": "u8",
+      "offset": 8,
+      "size": 1
+    },
+    {
+      "name": "bump",
+      "type": "u8",
+      "offset": 9,
+      "size": 1
+    },
+    {
+      "name": "desk",
+      "type": "pubkey",
+      "offset": 10,
+      "size": 32
+    },
+    {
+      "name": "asset",
+      "type": "pubkey",
+      "offset": 42,
+      "size": 32
+    },
+    {
+      "name": "loanId",
+      "type": "bytes32",
+      "offset": 74,
+      "size": 32
+    },
+    {
+      "name": "worker",
+      "type": "pubkey",
+      "offset": 106,
+      "size": 32
+    },
+    {
+      "name": "borrower",
+      "type": "pubkey",
+      "offset": 138,
+      "size": 32
+    },
+    {
+      "name": "mint",
+      "type": "pubkey",
+      "offset": 170,
+      "size": 32
+    },
+    {
+      "name": "principalRaw",
+      "type": "u64",
+      "offset": 202,
+      "size": 8
+    },
+    {
+      "name": "termHours",
+      "type": "u16",
+      "offset": 210,
+      "size": 2
+    },
+    {
+      "name": "quoteExpiresAt",
+      "type": "i64",
+      "offset": 212,
+      "size": 8
+    },
+    {
+      "name": "fundedAt",
+      "type": "i64",
+      "offset": 220,
+      "size": 8
+    },
+    {
+      "name": "dueAt",
+      "type": "i64",
+      "offset": 228,
+      "size": 8
+    },
+    {
+      "name": "returnedAt",
+      "type": "i64",
+      "offset": 236,
+      "size": 8
+    },
+    {
+      "name": "policyVersion",
+      "type": "ascii32",
+      "offset": 244,
+      "size": 32
+    },
+    {
+      "name": "termsDigest",
+      "type": "bytes32",
+      "offset": 276,
+      "size": 32
+    }
+  ],
+  "instructions": [
+    {
+      "name": "probe",
+      "opcode": 0,
+      "fields": [],
+      "accounts": []
+    },
+    {
+      "name": "initializeDesk",
+      "opcode": 1,
+      "fields": [
+        [
+          "worker",
+          "pubkey"
+        ],
+        [
+          "deskId",
+          "ascii16"
+        ],
+        [
+          "mintA",
+          "pubkey"
+        ],
+        [
+          "mintB",
+          "pubkey"
+        ]
+      ],
+      "accounts": [
+        "admin:signer:writable",
+        "desk:writable",
+        "mintA",
+        "mintB",
+        "systemProgram"
+      ]
+    },
+    {
+      "name": "registerAsset",
+      "opcode": 2,
+      "fields": [
+        [
+          "assetId",
+          "ascii16"
+        ]
+      ],
+      "accounts": [
+        "admin:signer:writable",
+        "desk",
+        "asset:writable",
+        "systemProgram"
+      ]
+    },
+    {
+      "name": "createOffer",
+      "opcode": 3,
+      "fields": [
+        [
+          "loanId",
+          "bytes32"
+        ],
+        [
+          "borrower",
+          "pubkey"
+        ],
+        [
+          "principalRaw",
+          "u64"
+        ],
+        [
+          "termHours",
+          "u16"
+        ],
+        [
+          "quoteExpiresAt",
+          "i64"
+        ],
+        [
+          "policyVersion",
+          "ascii32"
+        ]
+      ],
+      "accounts": [
+        "worker:signer:writable",
+        "desk",
+        "asset:writable",
+        "loan:writable",
+        "mint",
+        "previousLoanOrSystem",
+        "systemProgram"
+      ]
+    },
+    {
+      "name": "fundLoan",
+      "opcode": 4,
+      "fields": [],
+      "accounts": [
+        "borrower:signer:writable",
+        "desk",
+        "asset",
+        "loan:writable",
+        "mint",
+        "borrowerAta:writable",
+        "vault:writable",
+        "tokenProgram",
+        "systemProgram"
+      ]
+    },
+    {
+      "name": "returnLoan",
+      "opcode": 5,
+      "fields": [],
+      "accounts": [
+        "worker:signer",
+        "desk",
+        "asset:writable",
+        "loan:writable",
+        "mint",
+        "borrowerAta:writable",
+        "vault:writable",
+        "tokenProgram"
+      ]
+    }
+  ],
+  "statuses": {
+    "1": "OFFERED",
+    "2": "ACTIVE",
+    "3": "RETURNED"
+  },
+  "errors": {
+    "6000": "Unauthorized",
+    "6001": "InvalidConfig",
+    "6002": "InvalidAccount",
+    "6003": "InvalidState",
+    "6004": "OfferExpired",
+    "6005": "InvalidTerms",
+    "6006": "AssetBusy",
+    "6007": "WrongMint",
+    "6008": "WrongBorrower",
+    "6009": "InvalidToken"
+  },
+  "decimals": 6,
+  "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+  "associatedTokenProgram": "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL",
+  "seeds": {
+    "desk": [
+      "desk",
+      "admin:pubkey32",
+      "deskId:ascii16"
+    ],
+    "asset": [
+      "asset",
+      "desk:pubkey32",
+      "assetId:ascii16"
+    ],
+    "loan": [
+      "loan",
+      "asset:pubkey32",
+      "loanId:bytes32"
+    ],
+    "vault": [
+      "vault",
+      "loan:pubkey32"
+    ]
+  }
+}

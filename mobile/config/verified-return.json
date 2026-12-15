@@ -1,0 +1,38 @@
+{
+  "loan": {
+    "cluster": "devnet",
+    "programId": "3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk",
+    "deskId": "desk1",
+    "assetId": "PB-07",
+    "loanId": "2ff3cefd644739a00bcff11d7ce048d25e1b1c5acbfe3cf0ac98ad0facef1e20",
+    "status": "RETURNED",
+    "worker": "C4kiUjMQzGsWDqfZorNJkFMCwnx62b4nBx4mTbamrZay",
+    "borrower": "C61RVuxe18VDEgkW9uuCHTtqd5HiKh4y5JxhehF7Rs3m",
+    "mint": "4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd",
+    "decimals": 6,
+    "principalRaw": "5000000000",
+    "termHours": 4,
+    "quoteExpiresAt": "2026-12-14T17:00:45.000Z",
+    "fundedAt": "2026-12-14T16:55:47.000Z",
+    "dueAt": "2026-12-14T20:55:47.000Z",
+    "returnedAt": "2026-12-14T16:58:17.000Z",
+    "policyVersion": "isolated-practice-v1",
+    "termsDigest": "4bcc6fae550eb1dda697dc6759a8ca34acd8ec12c736a1b55dcbb42c53361286"
+  },
+  "fundSignature": "2zLZxQFagJVYgqTH2GxvwD9VSktXxY7yj8UYX4TTHDLA6xvSgd2aq6cpomBXkZUApdkqXMKWmL7LprDLQphhxyfz",
+  "signature": "66eBNwe5pH1rWMotAFv8hEXduv38JLbpw1TYoph87SZJZuixKfWfMjm4bqEt9oaQh6h8dvMCevEnjQAmL261cVM",
+  "borrowerAta": "8ijrXsEsaTphydz4ff49pnVyBtTPZTLe3dtTdauquZvG",
+  "vault": "ACWM8AYMA2yYTQgvmQaUJBXiN8LrfwQREprFGWE5yNG3",
+  "before": "5000000000",
+  "after": "10000000000",
+  "vaultBefore": "5000000000",
+  "vaultAfter": "0",
+  "secondReturnSimulation": {
+    "InstructionError": [
+      0,
+      {
+        "Custom": 6003
+      }
+    ]
+  }
+}

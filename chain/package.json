@@ -1,0 +1,22 @@
+{
+  "name": "@return-desk/chain",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/exports/client.js",
+  "types": "dist/exports/client.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:client": "npm run build && node --test client-tests/*.test.cjs",
+    "smoke:client": "node client-tests/smoke.cjs",
+    "seed:test-assets": "npm run build && node scripts/seed-test-assets.cjs"
+  },
+  "dependencies": {
+    "@solana/web3.js": "1.98.4",
+    "@noble/hashes": "1.8.0",
+    "buffer": "6.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.30",
+    "typescript": "5.8.3"
+  }
+}

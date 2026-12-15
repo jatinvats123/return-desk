@@ -1,0 +1,17 @@
+{
+  "name": "@return-desk/service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/wrangler.mjs dev --local --ip 127.0.0.1 --port 8788",
+    "build": "tsc -p tsconfig.json",
+    "sync:chain": "node scripts/sync-chain.mjs",
+    "check:chain": "node scripts/sync-chain.mjs --check",
+    "test": "npm run build && node --test dist/test/*.test.js",
+    "check:worker": "node scripts/wrangler.mjs deploy --dry-run --outdir .cache/worker-build",
+    "check:judge": "node scripts/wrangler.mjs deploy --config wrangler.judge.toml --dry-run --outdir .cache/judge-build"
+  },
+  "dependencies": { "hono": "5.0.3", "zod": "3.25.76", "@solana/web3.js": "1.98.4", "@noble/hashes": "1.8.0", "buffer": "6.0.3" },
+  "devDependencies": { "@types/node": "22.15.30", "typescript": "5.8.3", "wrangler": "4.173.1" }
+}

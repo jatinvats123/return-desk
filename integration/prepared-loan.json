@@ -1,0 +1,40 @@
+{
+  "config": {
+    "cluster": "devnet",
+    "programId": "3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk",
+    "genesisHash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+    "deskId": "desk1",
+    "deskAuthority": "9sXDY6n7tXcaZpu9wcP2Y3c2dq4iJvAqv5bVjnTG3Bat",
+    "deskAddress": "A5QA3oyauQpThVzzawuBdMeiSSf6hq5aLueRYyfddC8W",
+    "worker": "C4kiUjMQzGsWDqfZorNJkFMCwnx62b4nBx4mTbamrZay",
+    "mints": {
+      "DEMO_SKR": "4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd",
+      "DEMO_USDC": "4txy3UBWonL5cUe6koC7EhpiDDksD9qcU4K32jeF5qCZ"
+    },
+    "practice": true,
+    "signingEnabled": false
+  },
+  "loan": {
+    "cluster": "devnet",
+    "programId": "3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk",
+    "deskId": "desk1",
+    "assetId": "PB-07",
+    "loanId": "1d5f862a22a7c61c9d752f15bede709a7a68e13ddc9b64b76977fcaeeb7e6aef",
+    "status": "ACTIVE",
+    "worker": "C4kiUjMQzGsWDqfZorNJkFMCwnx62b4nBx4mTbamrZay",
+    "borrower": "C61RVuxe18VDEgkW9uuCHTtqd5HiKh4y5JxhehF7Rs3m",
+    "mint": "4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd",
+    "decimals": 6,
+    "principalRaw": "5018691306",
+    "termHours": 4,
+    "quoteExpiresAt": "2026-12-14T17:01:13.000Z",
+    "fundedAt": "2026-12-14T17:00:48.000Z",
+    "dueAt": "2026-12-14T21:00:48.000Z",
+    "returnedAt": null,
+    "policyVersion": "pilot-risk-v1",
+    "termsDigest": "9b10f9225046ba88781c50b9f0d0eed794256eeac71248f1e35fcf9a08583fbd"
+  },
+  "fundSignature": "5QyagGTgYoUEQZFvn1mixqg1PW1LC5EedSmrnvMia19W2Vtk9KPDYyGZfJmKDZf74kTtk3DJV5z2A82VVHvKBZWX",
+  "vault": "5WcY867iKiwGmNTVxJQKGGPHBwMrihPwhAEv8m6YWUAT",
+  "borrowerAta": "8ijrXsEsaTphydz4ff49pnVyBtTPZTLe3dtTdauquZvG"
+}

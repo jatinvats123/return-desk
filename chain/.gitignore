@@ -1,0 +1,9 @@
+/target/
+/.venv/
+/.cache/
+/__pycache__/
+*.pyc
+*-keypair.json
+/node_modules/
+/dist/
+/.practice/

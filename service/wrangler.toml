@@ -1,0 +1,11 @@
+name = "return-desk-service-pilot"
+main = "src/index.ts"
+compatibility_date = "2026-12-14"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+send_metrics = false
+
+[dev]
+ip = "127.0.0.1"
+port = 8788
+local_protocol = "http"

@@ -1,0 +1,2 @@
+{"label":"prior-return","commitment":"finalized","status":"RETURNED","slot":533242175,"observedAt":"2026-12-15T05:49:04.000Z","transactionSlot":533049172,"borrowerCreditRaw":"5000000000","vaultDebitRaw":"5000000000"}
+{"label":"prepared","commitment":"finalized","status":"ACTIVE","slot":533242177,"observedAt":"2026-12-15T05:49:04.000Z","dueAt":"2026-12-14T21:00:48.000Z","pointerSlot":533242181,"pointer":"B"}

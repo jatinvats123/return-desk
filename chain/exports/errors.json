@@ -1,0 +1,12 @@
+{
+  "6000": "Unauthorized",
+  "6001": "InvalidConfig",
+  "6002": "InvalidAccount",
+  "6003": "InvalidState",
+  "6004": "OfferExpired",
+  "6005": "InvalidTerms",
+  "6006": "AssetBusy",
+  "6007": "WrongMint",
+  "6008": "WrongBorrower",
+  "6009": "InvalidToken"
+}

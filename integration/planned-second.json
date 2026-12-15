@@ -1,0 +1,39 @@
+{
+  "offer": {
+    "assetId": "PB-07",
+    "loanId": "1d5f862a22a7c61c9d752f15bede709a7a68e13ddc9b64b76977fcaeeb7e6aef",
+    "borrower": "C61RVuxe18VDEgkW9uuCHTtqd5HiKh4y5JxhehF7Rs3m",
+    "mint": "4Y78Vj7Vf5VYSB5zjDzbMVS6ZbhrGi7Jd6wZ2LEG7igd",
+    "principalRaw": "5018691306",
+    "termHours": 4,
+    "quoteExpiresAt": "2026-12-14T17:01:13.000Z",
+    "policyVersion": "pilot-risk-v1"
+  },
+  "q": {
+    "version": 1,
+    "mode": "live_reference_devnet",
+    "deskId": "desk1",
+    "assetId": "PB-07",
+    "termHours": 4,
+    "graceHours": 2,
+    "resolutionHours": 2,
+    "reference": "SKR",
+    "cluster": "devnet",
+    "testAsset": "DEMO_SKR",
+    "decimals": 6,
+    "principalRaw": "5018691306",
+    "feeRaw": "0",
+    "marketValueUsd": "42.000000",
+    "replacementUsd": "40.000000",
+    "windowHours": 8,
+    "worstEndUsd": "40.656304",
+    "minAcceptedEndUsd": "36.000000",
+    "eligible": true,
+    "reason": "WITHIN_POLICY",
+    "source": "CoinGecko Solana market reference and Jupiter indicative liquidity; practice only",
+    "marketAt": "2026-12-14T17:00:30.000Z",
+    "expiresAt": "2026-12-14T17:01:13.000Z",
+    "policyVersion": "pilot-risk-v1",
+    "returnPoint": "Hall A • Help desk"
+  }
+}
