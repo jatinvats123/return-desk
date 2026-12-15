@@ -99,20 +99,26 @@ function CheckReturnHero() {
       <Label tone="accent">Anyone · no wallet needed</Label>
       <H2 accessibilityRole="header">Check a return</H2>
       <Body muted>
-        {"Can an old receipt close today's loan? Scan the item, pick a receipt and see both loans live."}
+        A borrower hands you a paid receipt for the right power bank. See what the desk still owes.
       </Body>
       <View style={{ gap: space.s }}>
         <Button
+          testID="return-challenge"
+          title="Try the PB-07 return challenge"
+          icon={Tag}
+          onPress={() => router.push('/check?start=challenge')}
+        />
+        <Button
           testID="check-scan"
           title="Scan item"
+          variant="secondary"
           icon={ScanLine}
           onPress={() => router.push('/check?start=scan')}
         />
         <Button
           testID="check-sample"
           title="Try PB-07 without a QR"
-          variant="secondary"
-          icon={Tag}
+          variant="ghost"
           onPress={() => router.push('/check?start=sample')}
         />
       </View>

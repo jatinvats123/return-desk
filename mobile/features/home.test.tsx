@@ -51,11 +51,13 @@ describe('HomeScreen', () => {
     expect(screen.queryByTestId('first-run')).toBeNull()
   })
 
-  it('leads with "Check a return": two equal entrances, no wallet needed, Borrow and staff Return still visible', async () => {
+  it('leads with the challenge and keeps both receipt entrances, Borrow, and staff Return visible', async () => {
     const screen = await renderWithProviders(<HomeScreen />)
     const hero = screen.getByTestId('check-hero')
     expect(hero).toHaveTextContent(/Check a return/)
     expect(hero).toHaveTextContent(/no wallet needed/)
+    await fireEvent.press(screen.getByTestId('return-challenge'))
+    expect(push).toHaveBeenLastCalledWith('/check?start=challenge')
     await fireEvent.press(screen.getByTestId('check-scan'))
     expect(push).toHaveBeenLastCalledWith('/check?start=scan')
     await fireEvent.press(screen.getByTestId('check-sample'))
