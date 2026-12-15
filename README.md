@@ -76,12 +76,22 @@ The desk requires at least $10,000 in reserves and $1,000 in daily volume. The i
 
 ## Screenshots
 
-<p align="center">
-  <a href="docs/screenshots/01-scan-checkout.png"><img src="docs/screenshots/01-scan-checkout.png" width="158" alt="PB-07 checkout shows the same amount due back"></a>
-  <a href="docs/screenshots/02-compare.png"><img src="docs/screenshots/02-compare.png" width="158" alt="Both terms clear the desk minimum in this snapshot"></a>
-  <a href="docs/screenshots/03-two-loans.png"><img src="docs/screenshots/03-two-loans.png" width="158" alt="The first loan is refunded and the next one is open"></a>
-  <a href="docs/screenshots/04-return-pass.png"><img src="docs/screenshots/04-return-pass.png" width="158" alt="The original borrower received 5,000 DEMO_SKR"></a>
-</p>
+<table align="center">
+  <tr>
+    <th width="50%">Checkout · CoinGecko API</th>
+    <th width="50%">Return · Solana devnet</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <a href="docs/screenshots/01-scan-checkout.png"><img src="docs/screenshots/01-scan-checkout.png" width="172" alt="PB-07 checkout shows the same amount due back"></a>
+      <a href="docs/screenshots/02-compare.png"><img src="docs/screenshots/02-compare.png" width="172" alt="Both terms clear the desk minimum in this snapshot"></a>
+    </td>
+    <td align="center">
+      <a href="docs/screenshots/03-two-loans.png"><img src="docs/screenshots/03-two-loans.png" width="172" alt="The first loan is refunded and the next one is open"></a>
+      <a href="docs/screenshots/04-return-pass.png"><img src="docs/screenshots/04-return-pass.png" width="172" alt="The original borrower received 5,000 DEMO_SKR"></a>
+    </td>
+  </tr>
+</table>
 
 <p align="center">
   <a href="https://youtu.be/1WYcLK3nuu8?t=25">Scan</a> ·
