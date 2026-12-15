@@ -2,7 +2,9 @@ import { BadgeCheck, PenLine, RefreshCw, RotateCcw, Wallet, X } from 'lucide-rea
 import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Code, Label, Notice } from '@/components/ui'
+import { Reveal } from '@/components/reveal'
+import { SignSummary } from '@/components/sign-summary'
+import { Badge, Body, Button, Caption, Mono, Notice, Section } from '@/components/ui'
 import { useTheme } from '@/constants/theme'
 import { Quote, SignGate, signGate } from '@/features/quote/quote'
 import { returnErrorCode } from '@/features/return/return-program'
@@ -31,7 +33,7 @@ export function CheckInPanel({
   /** Fetch fresh terms. Offered when the quote expired while the wallet was open. */
   onRefresh?: () => void
 }) {
-  const { space } = useTheme()
+  const { colors, radius, space } = useTheme()
   const wallet = useSeekerWallet()
   const address = wallet.account?.address
   const [state, setState] = useState<State>({ kind: 'idle' })
@@ -140,120 +142,126 @@ export function CheckInPanel({
 
   return (
     <View testID="checkin">
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-          <PenLine size={18} />
-          <Label>Practice check-in · optional</Label>
-        </View>
-        <Badge tone="practice">Practice · works even if this item is already lent</Badge>
-        <Body muted>
-          Next step: sign a short, readable message that you saw these terms. It is not a transaction or payment, moves
-          no tokens, reserves nothing and gives no staff rights. Any wallet can do it, even an empty one.
-        </Body>
+      <Section title="Practice check-in · optional">
+        <View style={{ padding: space.l, gap: space.m }}>
+          <Badge tone="practice">Practice · works even if this item is already lent</Badge>
+          <Body muted>
+            Next step: sign a short, readable message that you saw these terms. It is not a transaction or payment,
+            moves no tokens, reserves nothing and gives no staff rights. Any wallet can do it, even an empty one.
+          </Body>
 
-        {state.kind === 'idle' && state.notice ? (
-          <View testID="checkin-notice" style={{ gap: space.s }}>
-            <Notice tone={state.notice.tone}>{state.notice.text}</Notice>
-            {state.stale && onRefresh ? (
-              <Button
-                testID="checkin-fresh"
-                title="Get fresh terms"
-                variant="secondary"
-                size="md"
-                icon={RefreshCw}
-                onPress={() => {
-                  setState({ kind: 'idle' })
-                  onRefresh()
-                }}
+          {state.kind === 'idle' && state.notice ? (
+            <View testID="checkin-notice" style={{ gap: space.s }}>
+              <Notice tone={state.notice.tone}>{state.notice.text}</Notice>
+              {state.stale && onRefresh ? (
+                <Button
+                  testID="checkin-fresh"
+                  title="Get fresh terms"
+                  variant="secondary"
+                  size="md"
+                  icon={RefreshCw}
+                  onPress={() => {
+                    setState({ kind: 'idle' })
+                    onRefresh()
+                  }}
+                />
+              ) : null}
+            </View>
+          ) : null}
+
+          {state.kind === 'review' || state.kind === 'signing' ? (
+            <View testID="checkin-review" style={{ gap: space.s }}>
+              <View testID="checkin-summary" style={{ gap: 2 }}>
+                <Caption muted>{`Wallet ${state.challenge.wallet}`}</Caption>
+                <Caption muted>No transaction · no token movement · no staff permission</Caption>
+                <Caption
+                  muted
+                >{`Valid until ${formatUtc(state.challenge.expiresAt)}, never longer than the quote.`}</Caption>
+              </View>
+              <SignSummary
+                action="Sign practice check-in"
+                amount={null}
+                token={null}
+                detail="A message signature, not a transaction."
               />
-            ) : null}
-          </View>
-        ) : null}
-
-        {state.kind === 'review' || state.kind === 'signing' ? (
-          <View testID="checkin-review" style={{ gap: space.s }}>
-            <View testID="checkin-summary" style={{ gap: 2 }}>
-              <Caption muted>{`Wallet ${state.challenge.wallet}`}</Caption>
-              <Caption muted>No transaction · no token movement · no staff permission</Caption>
+              <Caption muted>Your wallet will ask you to sign exactly this text:</Caption>
+              <View style={{ padding: space.m, borderRadius: radius.m, backgroundColor: colors.elevated }}>
+                <Mono testID="checkin-text" selectable>
+                  {state.challenge.text}
+                </Mono>
+              </View>
+              <Button
+                testID="checkin-sign"
+                title="Sign in wallet"
+                icon={PenLine}
+                fill
+                loading={state.kind === 'signing'}
+                disabled={state.kind === 'signing'}
+                onPress={() => void sign(state.challenge, state.epoch)}
+              />
+              <Button
+                testID="checkin-cancel"
+                title="Cancel"
+                variant="ghost"
+                icon={X}
+                disabled={state.kind === 'signing'}
+                onPress={() =>
+                  setState({ kind: 'idle', notice: { tone: 'info', text: 'Check-in cancelled. Nothing was signed.' } })
+                }
+              />
+            </View>
+          ) : state.kind === 'verified' ? (
+            <Reveal testID="checkin-verified" style={{ gap: space.s }}>
+              {state.superseded ? (
+                <View testID="checkin-superseded">
+                  <Notice tone="info" title="Signed for earlier terms">
+                    Today's quote has changed since you signed. Your signed terms were not replaced. Start a new
+                    check-in to sign the current ones.
+                  </Notice>
+                </View>
+              ) : null}
+              <Notice tone="success" title="Check-in verified on this phone">
+                {`Signed by ${shortAddress(state.challenge.wallet, 6)} for ${state.challenge.assetId}. The ed25519 signature matches the exact text. Not a transaction and not recorded onchain.`}
+              </Notice>
+              <Caption muted>Signature</Caption>
+              <Mono testID="checkin-signature" selectable>
+                {state.signature}
+              </Mono>
               <Caption
                 muted
-              >{`Valid until ${formatUtc(state.challenge.expiresAt)}, never longer than the quote.`}</Caption>
-            </View>
-            <Caption muted>Your wallet will ask you to sign exactly this text:</Caption>
-            <Code testID="checkin-text" selectable>
-              {state.challenge.text}
-            </Code>
+              >{`Nonce ${state.challenge.nonce} · signed text expired ${formatUtc(state.challenge.expiresAt)}`}</Caption>
+              <Button testID="checkin-again" title="New check-in" variant="ghost" icon={RotateCcw} onPress={start} />
+            </Reveal>
+          ) : !address ? (
             <Button
-              testID="checkin-sign"
-              title="Sign in wallet"
-              icon={PenLine}
-              fill
-              loading={state.kind === 'signing'}
-              disabled={state.kind === 'signing'}
-              onPress={() => void sign(state.challenge, state.epoch)}
-            />
-            <Button
-              testID="checkin-cancel"
-              title="Cancel"
-              variant="ghost"
-              icon={X}
-              disabled={state.kind === 'signing'}
-              onPress={() =>
-                setState({ kind: 'idle', notice: { tone: 'info', text: 'Check-in cancelled. Nothing was signed.' } })
-              }
-            />
-          </View>
-        ) : state.kind === 'verified' ? (
-          <View testID="checkin-verified" style={{ gap: space.s }}>
-            {state.superseded ? (
-              <View testID="checkin-superseded">
-                <Notice tone="info" title="Signed for earlier terms">
-                  Today's quote has changed since you signed. Your signed terms were not replaced. Start a new check-in
-                  to sign the current ones.
-                </Notice>
-              </View>
-            ) : null}
-            <Notice tone="success" title="Check-in verified on this phone">
-              {`Signed by ${shortAddress(state.challenge.wallet, 6)} for ${state.challenge.assetId}. The ed25519 signature matches the exact text. Not a transaction and not recorded onchain.`}
-            </Notice>
-            <BodyStrong>Signature</BodyStrong>
-            <Code testID="checkin-signature" selectable>
-              {state.signature}
-            </Code>
-            <Caption
-              muted
-            >{`Nonce ${state.challenge.nonce} · signed text expired ${formatUtc(state.challenge.expiresAt)}`}</Caption>
-            <Button testID="checkin-again" title="New check-in" variant="ghost" icon={RotateCcw} onPress={start} />
-          </View>
-        ) : !address ? (
-          <Button
-            testID="checkin-connect"
-            title="Connect wallet"
-            variant="secondary"
-            icon={Wallet}
-            fill
-            loading={wallet.busy}
-            onPress={() => void wallet.connect().catch(() => undefined)}
-          />
-        ) : (
-          <View style={{ gap: space.s }}>
-            <Button
-              testID="checkin-start"
-              title={state.kind === 'idle' && state.notice ? 'Try again' : 'Review check-in'}
+              testID="checkin-connect"
+              title="Connect wallet"
               variant="secondary"
-              icon={BadgeCheck}
+              icon={Wallet}
               fill
-              disabled={!!blocked}
-              onPress={start}
+              loading={wallet.busy}
+              onPress={() => void wallet.connect().catch(() => undefined)}
             />
-            {blocked ? (
-              <Caption testID="checkin-reason" muted>
-                {blocked}
-              </Caption>
-            ) : null}
-          </View>
-        )}
-      </Card>
+          ) : (
+            <View style={{ gap: space.s }}>
+              <Button
+                testID="checkin-start"
+                title={state.kind === 'idle' && state.notice ? 'Try again' : 'Review check-in'}
+                variant="secondary"
+                icon={BadgeCheck}
+                fill
+                disabled={!!blocked}
+                onPress={start}
+              />
+              {blocked ? (
+                <Caption testID="checkin-reason" muted>
+                  {blocked}
+                </Caption>
+              ) : null}
+            </View>
+          )}
+        </View>
+      </Section>
     </View>
   )
 }

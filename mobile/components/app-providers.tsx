@@ -11,6 +11,7 @@ import { createLiveCompareAdapter } from '@/features/compare/live-compare-adapte
 import { CompareAdapterProvider } from '@/features/compare/use-compare'
 import { createLiveQuoteAdapter, parseServiceUrl } from '@/features/quote/live-quote-adapter'
 import { QuoteAdapterProvider } from '@/features/quote/use-quote'
+import { FlowSessionProvider } from '@/features/session/flow-sessions'
 
 /** One configurable price service URL. Unset: the labelled replay fixture is used and nothing can be signed. */
 const SERVICE_URL = parseServiceUrl(process.env.EXPO_PUBLIC_SERVICE_URL)
@@ -35,7 +36,9 @@ export function AppProviders({ children }: PropsWithChildren) {
                 <CompareAdapterProvider adapter={compareAdapter}>
                   <LoanReaderProvider reader={loanReader}>
                     {/* The return program exists only when the verified manifest enables signing. */}
-                    <ChainReturnProgramProvider>{children}</ChainReturnProgramProvider>
+                    <ChainReturnProgramProvider>
+                      <FlowSessionProvider>{children}</FlowSessionProvider>
+                    </ChainReturnProgramProvider>
                   </LoanReaderProvider>
                 </CompareAdapterProvider>
               </QuoteAdapterProvider>

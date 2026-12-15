@@ -12,7 +12,7 @@ export default function PassScreen() {
   const [source] = useState(() => pilotEvidenceSource())
   const parsed = parseReceiptCode(typeof code === 'string' ? code : '')
   return (
-    <Screen testID="pass-screen" header={<DeskHeader title="Return pass" />}>
+    <Screen testID="pass-screen" header={<DeskHeader title="Receipt" />}>
       {parsed.ok ? (
         <PassView receipt={parsed.value} source={source} />
       ) : (

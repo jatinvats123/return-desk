@@ -3,7 +3,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, waitFor } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import BorrowScreen from '@/app/borrow'
+import BorrowScreen from '@/app/(tabs)/borrow'
 import { LoanReaderProvider } from '@/features/loan/use-loan'
 import { QuoteError } from '@/features/quote/quote'
 import { QuoteAdapter } from '@/features/quote/quote-adapter'

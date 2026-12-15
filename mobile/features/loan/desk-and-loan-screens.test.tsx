@@ -2,7 +2,7 @@
 // views render fixture state with practice labels; nothing here reads chain state.
 import { act } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import DeskScreen from '@/app/desk'
+import DeskScreen from '@/app/(tabs)/return'
 import LoanScreen from '@/app/loan'
 import { camera } from '@/test/camera-mock'
 import { createSeekerWalletMock, renderWithProviders } from '@/test/test-utils'
@@ -31,7 +31,7 @@ describe('desk intake', () => {
 
     expect(await screen.findByTestId('loan-fixture-label')).toHaveTextContent(/PRACTICE FIXTURE/)
     expect(screen.getAllByText('5,000 DEMO_SKR').length).toBeGreaterThan(0)
-    expect(screen.getByText('Hall A • Help desk')).toBeTruthy()
+    expect(screen.getAllByText('Hall A • Help desk').length).toBeGreaterThan(0)
     expect(screen.getByTestId('loan-countdown')).toHaveTextContent(/Due back in\s*[23]h \d{2}m/)
   })
 

@@ -198,7 +198,7 @@ describe('check a return', () => {
     await screen.findByTestId('fact-receipt')
     await fireEvent.press(screen.getByTestId('next-staff'))
     expect(router.push).toHaveBeenCalledTimes(1)
-    expect(router.push).toHaveBeenCalledWith('/desk')
+    expect(router.push).toHaveBeenCalledWith('/return')
   })
 
   it('the open slip matches the current loan', async () => {

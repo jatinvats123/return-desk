@@ -2,7 +2,7 @@
 // boundary to visitors, and that a visitor still cannot act.
 import { act, fireEvent, waitFor } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import DeskScreen from '@/app/desk'
+import DeskScreen from '@/app/(tabs)/return'
 import { FIXTURE_WORKER, createFixtureLoanReader, fixtureLoan } from '@/features/loan/fixture-loan-reader'
 import { LoanReaderProvider } from '@/features/loan/use-loan'
 import { camera } from '@/test/camera-mock'

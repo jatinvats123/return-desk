@@ -42,7 +42,7 @@ describe('BorrowReview', () => {
 
     pending.resolve(REPLAY_4H)
     expect(await screen.findByTestId('replay-banner')).toBeTruthy()
-    expect(screen.getByText(/PRACTICE REPLAY/)).toBeTruthy()
+    expect(screen.getByText('Practice replay · not a live offer')).toBeTruthy()
     expect(screen.getByText('5,000 DEMO_SKR')).toBeTruthy()
     expect(screen.getByText(/5000000000 atomic units · 6 decimals/)).toBeTruthy()
     expect(screen.getByText('The same 5,000 DEMO_SKR')).toBeTruthy()

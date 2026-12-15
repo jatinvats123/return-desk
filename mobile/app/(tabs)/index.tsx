@@ -1,170 +1,223 @@
 import { router } from 'expo-router'
-import { BatteryCharging, Clock, PackageCheck, ReceiptText, ScanLine, Tag } from 'lucide-react-native'
+import { ArrowRight, PackageCheck, ScanLine, ScanQrCode } from 'lucide-react-native'
+import { useState } from 'react'
 import { View } from 'react-native'
-import { ActionTile } from '@/components/action-tile'
-import { PracticeStatus } from '@/components/desk-header'
+import { PracticeStatus, TabHeader } from '@/components/desk-header'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Body, BodyStrong, Button, Caption, Card, Display, H2, Label, Notice, Screen } from '@/components/ui'
-import { useTheme, withAlpha } from '@/constants/theme'
-import { SavedPassesList } from '@/features/pass/saved-passes-list'
-import { WalletCard } from '@/features/wallet/wallet-card'
+import {
+  Body,
+  Button,
+  Caption,
+  Divider,
+  ListRow,
+  Notice,
+  PressableScale,
+  Screen,
+  Section,
+  Title,
+} from '@/components/ui'
+import { DEFAULT_DESK_ID, DESKS } from '@/constants/desk-config'
+import { useTheme } from '@/constants/theme'
+import { useActivity } from '@/features/activity/activity'
+import { ActivityRow } from '@/features/activity/activity-row'
+import { useBorrowerLoan } from '@/features/loan/use-loan'
+import { useStaffState } from '@/features/return/use-return-program'
+import { FLOW_ROUTES, FLOW_TITLES, useFlowSessions } from '@/features/session/flow-sessions'
+import { WalletChip } from '@/features/wallet/wallet-chip'
+import type { WalletOutcome } from '@/features/wallet/wallet-errors'
+import { formatUnits } from '@/utils/token-units'
+import { formatDuration, useNow } from '@/utils/use-now'
 
-export default function HomeScreen() {
+/**
+ * Desk: the work surface at the counter. Start checkout is the one dominant action; the borrower's Scan checkout sits
+ * at the bottom, under the thumb. In between, only real activity that needs someone: a flow in progress, an
+ * unconfirmed return, your own loan, deposits the desk is holding. With nothing to show, the screen stays quiet.
+ */
+export default function DeskScreen() {
   const { space } = useTheme()
-  const { account } = useSeekerWallet()
+  const [outcome, setOutcome] = useState<WalletOutcome | null>(null)
   return (
-    <Screen testID="home-screen">
-      <View style={{ gap: space.m, paddingTop: space.s }}>
-        <PracticeStatus />
-        <Display accessibilityRole="header">Return Desk</Display>
-        <Body muted>
-          Borrow a power bank against a refundable test-token deposit. Return it at the desk to get the same units back.
-        </Body>
-      </View>
-
-      <CheckReturnHero />
-      <SavedPassesList />
-
-      {account ? null : <FirstRun />}
-
-      <WalletCard />
-
-      <View style={{ gap: space.m }}>
-        <ActionTile
+    <Screen
+      inTabs
+      testID="home-screen"
+      header={
+        <TabHeader
+          title="Return Desk"
+          trailing={<WalletChip onOutcome={setOutcome} />}
+          below={
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s, flexWrap: 'wrap' }}>
+              <PracticeStatus />
+              <Caption muted>{DESKS[DEFAULT_DESK_ID].returnPoint}</Caption>
+            </View>
+          }
+        />
+      }
+      footer={
+        <Button
           testID="action-borrow"
-          eyebrow="Anyone"
-          title="Borrow"
-          description="Scan or type a power bank tag, see the live deposit with CoinGecko prices, and sign a practice check-in."
-          icon={BatteryCharging}
+          title="Borrowing? Scan checkout"
+          variant="secondary"
+          icon={ScanQrCode}
+          accessibilityHint="For the borrower: scan the power bank's tag on your own phone"
           onPress={() => router.push('/borrow')}
         />
-        <ActionTile
-          testID="action-return"
-          emphasis="secondary"
-          eyebrow="Desk staff only"
-          title="Return at desk"
-          description="Needs the configured desk worker wallet. Other wallets can look but cannot return or refund anything."
-          icon={PackageCheck}
-          onPress={() => router.push('/desk')}
-        />
-        <ActionTile
-          testID="action-receipt"
-          emphasis="secondary"
-          eyebrow="Anyone · read-only"
-          title="See a real return"
-          description="Check a completed devnet return live on chain: the deposit went back to the original wallet."
-          icon={ReceiptText}
-          onPress={() => router.push('/receipt')}
-        />
-        {account ? (
-          <Button
-            testID="open-loan"
-            title="My active loan"
-            variant="ghost"
-            icon={Clock}
-            onPress={() => router.push('/loan')}
-          />
-        ) : null}
-      </View>
-
-      <Notice tone="warn" title="Practice only">
-        <Body>
-          Uses valueless DEMO_SKR and DEMO_USDC test tokens on Solana devnet. They are not real SKR or USDC, and no cash
-          value is promised.
-        </Body>
-        <Caption muted>
-          Overdue items go to staff review. Deposits stay refundable through a desk worker and never pass to an operator
-          automatically. A worker who refuses to confirm a return is a remaining risk in this test version.
-        </Caption>
-      </Notice>
+      }
+    >
+      {outcome ? (
+        <View testID="wallet-outcome">
+          <Notice tone={outcome.tone}>{outcome.message}</Notice>
+        </View>
+      ) : null}
+      <StartCheckout />
+      <Button
+        testID="action-return"
+        title="Return an item"
+        variant="secondary"
+        icon={PackageCheck}
+        accessibilityHint="Desk staff only: inspect a returned unit and refund its deposit"
+        onPress={() => router.push('/return')}
+      />
+      <DeskActivity />
     </Screen>
   )
 }
 
-/** The first thing a visitor can do, with no wallet: check an item and a receipt against live devnet. */
-function CheckReturnHero() {
-  const { colors, space, radius } = useTheme()
+/** The dominant action. Becomes "Resume checkout" while a staff checkout is in progress. */
+function StartCheckout() {
+  const { colors, radius, space } = useTheme()
+  const session = useFlowSessions().find((s) => s.flow === 'checkout')
+  const title = session ? 'Resume checkout' : 'Start checkout'
+  const detail = session ? `${session.item} · ${session.stage}` : 'Scan the unit, then the borrower’s request'
   return (
-    <View
-      testID="check-hero"
+    <PressableScale
+      testID="action-checkout"
+      accessibilityRole="button"
+      accessibilityLabel={title}
+      accessibilityHint={detail}
+      rippleColor={colors.rippleOnAccent}
+      onPress={() => router.push('/checkout')}
       style={{
-        gap: space.m,
-        padding: space.l,
-        borderRadius: radius.l,
-        borderWidth: 1.5,
-        borderColor: colors.accent,
-        backgroundColor: withAlpha(colors.accent, 0.08),
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.l,
+        minHeight: 104,
+        padding: space.xl,
+        borderRadius: radius.xl,
+        backgroundColor: colors.accent,
       }}
     >
-      <Label tone="accent">Anyone · no wallet needed</Label>
-      <H2 accessibilityRole="header">Check a return</H2>
-      <Body muted>
-        A borrower hands you a paid receipt for the right power bank. See what the desk still owes.
-      </Body>
-      <View style={{ gap: space.s }}>
-        <Button
-          testID="return-challenge"
-          title="Try the PB-07 return challenge"
-          icon={Tag}
-          onPress={() => router.push('/check?start=challenge')}
-        />
-        <Button
-          testID="check-scan"
-          title="Scan item"
-          variant="secondary"
-          icon={ScanLine}
-          onPress={() => router.push('/check?start=scan')}
-        />
-        <Button
-          testID="check-sample"
-          title="Try PB-07 without a QR"
-          variant="ghost"
-          onPress={() => router.push('/check?start=sample')}
-        />
+      <View
+        style={{
+          width: 52,
+          height: 52,
+          borderRadius: radius.pill,
+          alignItems: 'center',
+          justifyContent: 'center',
+          backgroundColor: 'rgba(255,255,255,0.14)',
+        }}
+      >
+        <ScanLine size={26} color={colors.onAccent} strokeWidth={2} />
       </View>
-    </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Title style={{ color: colors.onAccent, fontSize: 19, lineHeight: 24, fontFamily: 'Inter_700Bold' }}>
+          {title}
+        </Title>
+        <Body style={{ color: colors.onAccent, opacity: 0.88 }} numberOfLines={2}>
+          {detail}
+        </Body>
+      </View>
+      <ArrowRight size={22} color={colors.onAccent} strokeWidth={2} />
+    </PressableScale>
   )
 }
 
-const STEPS = [
-  ['Connect a devnet test wallet', 'Any wallet works. You need no tokens and no staff role.'],
-  ['Scan the PB-07 tag', 'No camera? Type PB-07 or tap the demo tag button.'],
-  [
-    'Review the live deposit',
-    'Prices from CoinGecko. Then sign a practice check-in: a readable message, not a payment.',
-  ],
-] as const
+/** The few rows that need someone now. Never invented: every row is a flow, a stored return or a chain record. */
+function DeskActivity() {
+  const { space } = useTheme()
+  const now = useNow(30_000)
+  const wallet = useSeekerWallet()
+  const staff = useStaffState(DEFAULT_DESK_ID)
+  const sessions = useFlowSessions().filter((s) => s.flow !== 'checkout')
+  const own = useBorrowerLoan(wallet.account?.address)
+  const activity = useActivity(now)
+  const ownLoan = own.data && own.data.source === 'chain' ? own.data : null
+  // Staff see what the desk holds; everyone sees what this phone sent or saved, and their own loan.
+  const rows = activity.items
+    .filter((i) => staff.kind === 'verified' || i.filter === 'unconfirmed' || i.filter === 'saved')
+    .filter((i) => !ownLoan || i.loanId !== ownLoan.loan.loanId)
+    .slice(0, 3)
+  const more = activity.items.length > rows.length + (ownLoan ? 1 : 0)
 
-function FirstRun() {
-  const { colors, space, radius } = useTheme()
+  if (!sessions.length && !rows.length && !ownLoan) {
+    return (
+      <View testID="desk-empty" style={{ flex: 1, justifyContent: 'center', paddingVertical: space.xxxl }}>
+        <Caption muted center>
+          Nothing waiting. Checkouts in progress and receipts appear here.
+        </Caption>
+      </View>
+    )
+  }
+
   return (
-    <View testID="first-run">
-      <Card>
-        <Label muted>First time here? Three steps, about a minute</Label>
-        {STEPS.map(([title, detail], i) => (
-          <View
-            key={title}
-            style={{ flexDirection: 'row', gap: space.m, alignItems: 'flex-start', paddingVertical: 4 }}
-          >
-            <View
-              style={{
-                width: 28,
-                height: 28,
-                borderRadius: radius.pill,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: withAlpha(colors.accent, 0.12),
-              }}
-            >
-              <BodyStrong tone="accent">{i + 1}</BodyStrong>
+    <View testID="desk-activity" style={{ gap: space.xl }}>
+      {sessions.length ? (
+        <Section title="In progress" testID="desk-in-progress">
+          {sessions.map((s, i) => (
+            <View key={s.flow}>
+              {i ? <Divider inset={16} /> : null}
+              <ListRow
+                testID={`resume-${s.flow}`}
+                title={`${FLOW_TITLES[s.flow]} · ${s.item}`}
+                subtitle={s.stage}
+                trailing={<Caption tone="accent">Resume</Caption>}
+                onPress={() => router.push(FLOW_ROUTES[s.flow])}
+              />
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <BodyStrong>{title}</BodyStrong>
-              <Caption muted>{detail}</Caption>
+          ))}
+        </Section>
+      ) : null}
+
+      {ownLoan ? (
+        <Section title="Your loan">
+          <ListRow
+            testID="desk-own-loan"
+            title={`${ownLoan.loan.assetId} · ${formatUnits(ownLoan.loan.principalRaw, ownLoan.loan.decimals)} ${ownLoan.testAsset}`}
+            subtitle={
+              ownLoan.loan.dueAt
+                ? Date.parse(ownLoan.loan.dueAt) > now
+                  ? `Due back in ${formatDuration(Date.parse(ownLoan.loan.dueAt) - now)}`
+                  : 'Overdue · bring it to the desk'
+                : 'Waiting for you to lock the deposit'
+            }
+            onPress={() => router.push('/loan')}
+          />
+        </Section>
+      ) : null}
+
+      {rows.length ? (
+        <Section
+          title={staff.kind === 'verified' ? 'At the desk' : 'On this phone'}
+          trailing={
+            more ? (
+              <Button
+                testID="desk-see-all"
+                title="See all"
+                variant="ghost"
+                size="sm"
+                fill={false}
+                onPress={() => router.navigate('/activity')}
+              />
+            ) : undefined
+          }
+        >
+          {rows.map((item, i) => (
+            <View key={item.key}>
+              {i ? <Divider inset={16} /> : null}
+              <ActivityRow item={item} />
             </View>
-          </View>
-        ))}
-      </Card>
+          ))}
+        </Section>
+      ) : null}
     </View>
   )
 }

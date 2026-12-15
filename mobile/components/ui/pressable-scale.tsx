@@ -1,27 +1,35 @@
 import type { PropsWithChildren } from 'react'
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import { Platform, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
+import { useTheme } from '@/constants/theme'
 
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
-
-/** A Pressable that shrinks slightly while pressed. */
+/**
+ * The app's one pressable surface. Android gets the native ripple, clipped to the surface's own corners; other
+ * platforms dim slightly while pressed. Kept under its old name so existing callers need no change.
+ */
 export function PressableScale({
-  children, style, disabled, onPressIn, onPressOut, ...rest
-}: PropsWithChildren<Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> }>) {
-  const pressed = useSharedValue(0)
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - pressed.value * 0.03 }],
-    opacity: 1 - pressed.value * 0.12,
-  }))
+  children,
+  style,
+  rippleColor,
+  borderless = false,
+  ...rest
+}: PropsWithChildren<
+  Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle>; rippleColor?: string; borderless?: boolean }
+>) {
+  const { colors } = useTheme()
   return (
-    <AnimatedPressable
-      disabled={disabled}
-      onPressIn={(event) => { pressed.value = withTiming(1, { duration: 90 }); onPressIn?.(event) }}
-      onPressOut={(event) => { pressed.value = withTiming(0, { duration: 140 }); onPressOut?.(event) }}
-      style={[style, animated]}
+    <Pressable
+      android_ripple={{ color: rippleColor ?? colors.ripple, borderless, foreground: true }}
+      style={({ pressed }) => [
+        // Clip the ripple to the rounded surface.
+        borderless ? null : { overflow: 'hidden' },
+        style,
+        Platform.OS !== 'android' && pressed ? { opacity: 0.72 } : null,
+      ]}
       {...rest}
     >
       {children}
-    </AnimatedPressable>
+    </Pressable>
   )
 }
+
+export const Touchable = PressableScale

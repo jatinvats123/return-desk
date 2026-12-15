@@ -1,10 +1,23 @@
-import { Lock, RefreshCw, ScanLine } from 'lucide-react-native'
+import { Lock, RefreshCw } from 'lucide-react-native'
 import { ReactNode, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Code, Label, Notice } from '@/components/ui'
+import {
+  Badge,
+  Body,
+  BodyStrong,
+  Button,
+  Caption,
+  Divider,
+  Field,
+  Label,
+  Notice,
+  PressableScale,
+  Section,
+} from '@/components/ui'
+import { UnitHeader } from '@/components/unit-header'
 import { DEFAULT_REFERENCE, TERM_HOURS, TermHours } from '@/constants/desk-config'
-import { tabular, useTheme, withAlpha } from '@/constants/theme'
+import { tabular, useTheme } from '@/constants/theme'
 import { DeskCode } from '@/features/intake/desk-code'
 import { isExpired, Quote, REASON_TEXT, SignGate, signGate } from '@/features/quote/quote'
 import { createFixtureQuoteAdapter } from '@/features/quote/fixture-quote-adapter'
@@ -38,7 +51,7 @@ export function BorrowReview({
   /** Replaces the default action with the onchain funding panel, given the current quote and its sign gate. */
   renderAction?: (quote: Quote | undefined, gate: SignGate, refreshing: boolean, refresh: () => void) => ReactNode
 }) {
-  const { space } = useTheme()
+  const { colors, space } = useTheme()
   const [ownTerm, setOwnTerm] = useState<TermHours>(term ?? TERM_HOURS[0])
   const termHours = term ?? ownTerm
   const setTermHours = onTermChange ?? setOwnTerm
@@ -55,26 +68,20 @@ export function BorrowReview({
 
   return (
     <View style={{ gap: space.l }}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-          <Label muted>Item</Label>
-          <Button testID="rescan" title="Scan another" variant="ghost" size="sm" icon={ScanLine} onPress={onRescan} />
-        </View>
-        <Code testID="item-asset">{item.assetId}</Code>
-        <Caption muted>
-          Desk {item.deskId} · tag {item.code}
-        </Caption>
-      </Card>
+      <UnitHeader
+        assetId={item.assetId}
+        deskId={item.deskId}
+        detail={`Desk ${item.deskId} · tag ${item.code}`}
+        onRescan={onRescan}
+      />
 
       <TermPicker value={termHours} onChange={setTermHours} disabled={query.isFetching} />
 
       {query.isPending || (query.isFetching && !quote) ? (
-        <Card>
-          <View testID="quote-loading" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-            <ActivityIndicator />
-            <Body muted>Getting terms for {termHours} hours…</Body>
-          </View>
-        </Card>
+        <View testID="quote-loading" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
+          <ActivityIndicator color={colors.accent} />
+          <Body muted>Getting terms for {termHours} hours…</Body>
+        </View>
       ) : query.isError ? (
         <View testID="quote-error" style={{ gap: space.s }}>
           <Notice tone="error" title="No terms available">
@@ -157,11 +164,20 @@ export function TermPicker({
   return (
     <View style={{ gap: space.s }}>
       <Label muted>Borrow for</Label>
-      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: space.s }}>
+      <View
+        accessibilityRole="radiogroup"
+        style={{
+          flexDirection: 'row',
+          padding: 4,
+          gap: 4,
+          borderRadius: radius.m,
+          backgroundColor: colors.elevated,
+        }}
+      >
         {TERM_HOURS.map((hours) => {
           const selected = hours === value
           return (
-            <Pressable
+            <PressableScale
               key={hours}
               testID={`term-${hours}`}
               accessibilityRole="radio"
@@ -171,31 +187,21 @@ export function TermPicker({
               onPress={() => onChange(hours)}
               style={{
                 flex: 1,
-                minHeight: 52,
+                minHeight: 44,
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: radius.m,
-                borderWidth: 1.5,
-                borderColor: selected ? colors.accent : colors.hairline,
-                backgroundColor: selected ? withAlpha(colors.accent, 0.12) : colors.surface,
+                borderRadius: radius.s,
+                borderWidth: 1,
+                borderColor: selected ? colors.accent : 'transparent',
+                backgroundColor: selected ? colors.selected : 'transparent',
                 opacity: disabled && !selected ? 0.6 : 1,
               }}
             >
-              <BodyStrong style={{ color: selected ? colors.accent : colors.text }}>{hours} hours</BodyStrong>
-            </Pressable>
+              <BodyStrong style={{ color: selected ? colors.accent : colors.muted }}>{hours} hours</BodyStrong>
+            </PressableScale>
           )
         })}
       </View>
-    </View>
-  )
-}
-
-function Row({ label, children, testID }: { label: string; children: ReactNode; testID?: string }) {
-  const { space } = useTheme()
-  return (
-    <View testID={testID} style={{ gap: 2, paddingVertical: space.xs }}>
-      <Label muted>{label}</Label>
-      {typeof children === 'string' ? <BodyStrong style={tabular}>{children}</BodyStrong> : children}
     </View>
   )
 }
@@ -229,7 +235,7 @@ export function QuoteTerms({
     <View style={{ gap: space.l }}>
       {replay ? (
         <View testID="replay-banner">
-          <Notice tone="warn" title="PRACTICE REPLAY · not a live offer">
+          <Notice tone="warn" title="Practice replay · not a live offer">
             Illustrative terms from historical data. This replay can never be signed.
           </Notice>
         </View>
@@ -243,71 +249,72 @@ export function QuoteTerms({
         </View>
       ) : null}
 
-      <Card>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.s }}>
-          <Label muted>Terms</Label>
+      <Section
+        title="Terms"
+        trailing={
           <Badge tone={quote.eligible ? 'positive' : 'negative'}>{quote.eligible ? 'Within policy' : 'Refused'}</Badge>
+        }
+      >
+        <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}>
+          <Field
+            label="Deposit"
+            testID="term-principal"
+            strong
+            value={units}
+            detail={`${quote.principalRaw} atomic units · ${quote.decimals} decimals · valueless devnet test token`}
+          />
+          <Divider />
+          <Field label="Back on return" testID="term-refund" strong value={`The same ${units}`} />
+          <Divider />
+          <Field label="Fee" testID="term-fee" value={fee} />
+          <Divider />
+          <Field
+            label="Duration"
+            testID="term-duration"
+            value={`${quote.termHours} hours after you sign${extraHours ? ` (+${extraHours}h grace and review)` : ''}`}
+          />
+          <Divider />
+          <Field label="Return to" testID="term-return-point" value={quote.returnPoint} />
+          <Divider />
+          <Field
+            label="Refund goes to"
+            testID="term-destination"
+            value={
+              borrower !== undefined ? (
+                borrower ? (
+                  <Caption muted selectable style={{ textAlign: 'right' }} accessibilityLabel={`Address ${borrower}`}>
+                    {shortAddress(borrower, 6)} · the borrower who locks the deposit
+                  </Caption>
+                ) : (
+                  <Body muted style={{ textAlign: 'right' }}>
+                    The borrower wallet entered above.
+                  </Body>
+                )
+              ) : wallet.account ? (
+                <>
+                  <Body style={{ textAlign: 'right' }}>{wallet.account.label}</Body>
+                  <Caption
+                    muted
+                    selectable
+                    style={{ textAlign: 'right' }}
+                    accessibilityLabel={`Address ${wallet.account.address}`}
+                  >
+                    {shortAddress(wallet.account.address, 6)} · the wallet that signs
+                  </Caption>
+                </>
+              ) : (
+                <Body muted style={{ textAlign: 'right' }}>
+                  Connect a wallet in Settings. Refunds go only to the wallet that signs.
+                </Body>
+              )
+            }
+          />
+          <Divider />
+          <Field label="Network" value="Solana devnet" />
         </View>
-        <Row label="Proposed deposit" testID="term-principal">
-          <BodyStrong style={tabular}>{units}</BodyStrong>
-          <Caption muted>
-            {quote.principalRaw} atomic units · {quote.decimals} decimals · valueless devnet test token
-          </Caption>
-        </Row>
-        <Row label="Back to you on return" testID="term-refund">{`The same ${units}`}</Row>
-        <Row label="Fee" testID="term-fee">
-          {fee}
-        </Row>
-        <Row label="Duration" testID="term-duration">
-          {`${quote.termHours} hours after you sign${extraHours ? ` (+${extraHours}h grace and review)` : ''}`}
-        </Row>
-        <Row label="Return to" testID="term-return-point">
-          {quote.returnPoint}
-        </Row>
-        <Row label="Refund goes to" testID="term-destination">
-          {borrower !== undefined ? (
-            borrower ? (
-              <Caption muted selectable accessibilityLabel={`Address ${borrower}`}>
-                {shortAddress(borrower, 6)} · the borrower who locks the deposit
-              </Caption>
-            ) : (
-              <Body muted>The borrower wallet entered above.</Body>
-            )
-          ) : wallet.account ? (
-            <>
-              <BodyStrong>{wallet.account.label}</BodyStrong>
-              <Caption muted selectable accessibilityLabel={`Address ${wallet.account.address}`}>
-                {shortAddress(wallet.account.address, 6)} · the wallet that signs
-              </Caption>
-            </>
-          ) : (
-            <Body muted>Connect a wallet on the home screen. Refunds go only to the wallet that signs.</Body>
-          )}
-        </Row>
-        <Row label="Network">Solana devnet</Row>
-      </Card>
+      </Section>
 
-      <Card>
-        <Label muted>Market data</Label>
-        <Caption testID="market-time">As of {formatUtc(quote.marketAt)}</Caption>
-        <Caption muted>
-          {quote.source}. Reference value ${quote.marketValueUsd} is not promised and never paid out. Policy{' '}
-          {quote.policyVersion}.
-        </Caption>
-        {/* Attribution sits with the market data it credits. Fixed link only; nothing from a response is opened. */}
-        <Pressable
-          testID="coingecko-attribution"
-          accessibilityRole="link"
-          accessibilityLabel="Data provided by CoinGecko. Opens coingecko.com"
-          onPress={() => void Linking.openURL(COINGECKO_URL).catch(() => undefined)}
-          hitSlop={8}
-        >
-          <Caption tone="accent">
-            {replay
-              ? 'Replayed historical movements. Live prices: data provided by CoinGecko'
-              : 'Data provided by CoinGecko'}
-          </Caption>
-        </Pressable>
+      <View style={{ gap: space.xs }}>
         <View
           testID="quote-expiry"
           style={{
@@ -316,6 +323,7 @@ export function QuoteTerms({
             justifyContent: 'space-between',
             gap: space.s,
             flexWrap: 'wrap',
+            minHeight: 40,
           }}
         >
           {expired ? (
@@ -329,13 +337,36 @@ export function QuoteTerms({
               title="Refresh"
               variant="secondary"
               size="sm"
+              fill={false}
               icon={RefreshCw}
               loading={refreshing}
               onPress={onRefresh}
             />
           ) : null}
         </View>
-      </Card>
+        <Caption testID="market-time" muted>
+          Market data as of {formatUtc(quote.marketAt)}
+        </Caption>
+        <Caption muted>
+          {quote.source}. Reference value ${quote.marketValueUsd} is not promised and never paid out. Policy{' '}
+          {quote.policyVersion}.
+        </Caption>
+        {/* Attribution sits with the market data it credits. Fixed link only; nothing from a response is opened. */}
+        <Pressable
+          testID="coingecko-attribution"
+          accessibilityRole="link"
+          accessibilityLabel="Data provided by CoinGecko. Opens coingecko.com"
+          onPress={() => void Linking.openURL(COINGECKO_URL).catch(() => undefined)}
+          hitSlop={12}
+          style={{ minHeight: 32, justifyContent: 'center' }}
+        >
+          <Caption tone="accent">
+            {replay
+              ? 'Replayed historical movements. Live prices: data provided by CoinGecko'
+              : 'Data provided by CoinGecko'}
+          </Caption>
+        </Pressable>
+      </View>
     </View>
   )
 }

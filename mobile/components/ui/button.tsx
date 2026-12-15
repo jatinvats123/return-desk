@@ -7,10 +7,12 @@ import { PressableScale } from './pressable-scale'
 export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger'
 export type ButtonSize = 'lg' | 'md' | 'sm'
 
-const heights: Record<ButtonSize, number> = { lg: 56, md: 48, sm: 40 }
+// Every size keeps a 48 dp touch target; `sm` only looks smaller and pads its hit area.
+const heights: Record<ButtonSize, number> = { lg: 52, md: 48, sm: 40 }
 
 // Adapted from spotted/app/components/ui/button.tsx (Tillvest, d8f6c45): retuned to the Return Desk palette and
-// given a testID so flows can be driven in component tests.
+// given a testID so flows can be driven in component tests. Filled buttons are reserved for the one most important
+// action on a screen; everything else is secondary (outlined) or ghost (text).
 export function Button({
   title,
   onPress,
@@ -48,14 +50,12 @@ export function Button({
           ? colors.negative
           : 'transparent'
   const foreground =
-    variant === 'primary'
+    variant === 'primary' || variant === 'danger'
       ? colors.onAccent
       : variant === 'secondary'
         ? colors.text
-        : variant === 'danger'
-          ? '#FFFFFF'
-          : colors.accent
-  const label = size === 'sm' ? type.caption : type.bodyStrong
+        : colors.accent
+  const label = size === 'sm' ? type.label : type.bodyStrong
 
   return (
     <PressableScale
@@ -66,6 +66,7 @@ export function Button({
       accessibilityState={{ disabled: inactive, busy: loading }}
       disabled={inactive}
       hitSlop={size === 'sm' ? 4 : 0}
+      rippleColor={variant === 'primary' || variant === 'danger' ? colors.rippleOnAccent : colors.ripple}
       onPress={() => {
         if (variant === 'primary') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => undefined)
         onPress()
@@ -74,8 +75,8 @@ export function Button({
         minHeight: heights[size],
         alignSelf: fill ? 'stretch' : 'flex-start',
         justifyContent: 'center',
-        alignItems: 'center',
-        paddingHorizontal: size === 'sm' ? space.m : space.xl,
+        alignItems: variant === 'ghost' && !fill ? 'flex-start' : 'center',
+        paddingHorizontal: variant === 'ghost' && !fill ? space.s : size === 'sm' ? space.m : space.xl,
         paddingVertical: space.xs,
         borderRadius: radius.m,
         backgroundColor: background,
@@ -88,7 +89,7 @@ export function Button({
         {loading ? (
           <ActivityIndicator color={foreground} />
         ) : Icon ? (
-          <Icon size={size === 'sm' ? 16 : 20} color={foreground} strokeWidth={2.2} />
+          <Icon size={size === 'sm' ? 16 : 20} color={foreground} strokeWidth={2} />
         ) : null}
         <Text
           maxFontSizeMultiplier={1.3}

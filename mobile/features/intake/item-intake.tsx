@@ -1,7 +1,7 @@
-import { Keyboard, Tag } from 'lucide-react-native'
+import { Tag } from 'lucide-react-native'
 import { useState } from 'react'
 import { TextInput, View } from 'react-native'
-import { Body, Button, Card, Label, Notice } from '@/components/ui'
+import { Body, Button, Label, Notice } from '@/components/ui'
 import { type as typeScale, useTheme } from '@/constants/theme'
 import { DeskCode, DeskCodeResult, parseDeskCode, parseManualCode } from './desk-code'
 import { QrScanner } from './qr-scanner'
@@ -34,12 +34,11 @@ export function ItemIntake({
   }
 
   return (
-    <View style={{ gap: space.l }}>
-      <Card>
-        <Label muted>Scan the QR tag</Label>
+    <View style={{ gap: space.xl }}>
+      <View style={{ gap: space.m }}>
         <Body muted>{prompt}</Body>
         <QrScanner onScan={(text) => handle(parseDeskCode(text))} />
-      </Card>
+      </View>
 
       {error ? (
         <View testID="intake-error">
@@ -49,51 +48,56 @@ export function ItemIntake({
         </View>
       ) : null}
 
-      <Card>
+      <View style={{ gap: space.s }}>
         <Label muted>Or type the code</Label>
-        <TextInput
-          testID="manual-code"
-          value={manual}
-          onChangeText={setManual}
-          placeholder="PB-07 or rd:v1:desk1:PB-07"
-          placeholderTextColor={colors.faint}
-          autoCapitalize="characters"
-          autoCorrect={false}
-          autoComplete="off"
-          maxLength={64}
-          returnKeyType="go"
-          accessibilityLabel="Tag code"
-          onSubmitEditing={() => handle(parseManualCode(manual))}
-          style={{
-            ...typeScale.body,
-            minHeight: 52,
-            paddingHorizontal: space.m,
-            borderRadius: radius.m,
-            borderWidth: 1.5,
-            borderColor: colors.hairline,
-            color: colors.text,
-            backgroundColor: colors.background,
-          }}
-        />
-        <Button
-          testID="manual-submit"
-          title="Use this code"
-          variant="secondary"
-          icon={Keyboard}
-          fill
-          disabled={!manual.trim()}
-          onPress={() => handle(parseManualCode(manual))}
-        />
+        <View style={{ flexDirection: 'row', gap: space.s }}>
+          <TextInput
+            testID="manual-code"
+            value={manual}
+            onChangeText={setManual}
+            placeholder="PB-07"
+            placeholderTextColor={colors.faint}
+            autoCapitalize="characters"
+            autoCorrect={false}
+            autoComplete="off"
+            maxLength={64}
+            returnKeyType="go"
+            accessibilityLabel="Tag code"
+            accessibilityHint="PB-07 or the full tag, rd:v1:desk1:PB-07"
+            onSubmitEditing={() => handle(parseManualCode(manual))}
+            style={{
+              ...typeScale.body,
+              flex: 1,
+              minHeight: 48,
+              paddingHorizontal: space.m,
+              borderRadius: radius.m,
+              borderWidth: 1,
+              borderColor: colors.control,
+              color: colors.text,
+              backgroundColor: colors.surface,
+            }}
+          />
+          <Button
+            testID="manual-submit"
+            title="Use code"
+            variant="secondary"
+            size="md"
+            fill={false}
+            disabled={!manual.trim()}
+            onPress={() => handle(parseManualCode(manual))}
+          />
+        </View>
         {demoCode ? (
           <Button
             testID="demo-code"
             title={`No camera? Use demo tag ${demoCode}`}
             variant="ghost"
             icon={Tag}
+            fill={false}
             onPress={() => handle(parseManualCode(demoCode))}
           />
         ) : null}
-      </Card>
+      </View>
     </View>
   )
 }

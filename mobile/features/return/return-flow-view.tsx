@@ -1,7 +1,9 @@
 import { CheckCircle2, PackageCheck, RefreshCw, RotateCcw, ScanSearch } from 'lucide-react-native'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Label, Notice } from '@/components/ui'
+import { Reveal } from '@/components/reveal'
+import { SignSummary } from '@/components/sign-summary'
+import { Amount, Body, Button, Caption, H2, Notice, Section } from '@/components/ui'
 import { tabular, useTheme } from '@/constants/theme'
 import { formatUtc } from '@/utils/use-now'
 import { shortAddress } from '@/utils/short-address'
@@ -35,7 +37,7 @@ function staffMessage(staff: StaffState): string | null {
     case 'no-program':
       return 'Return signing is not connected in this build. Nothing can be settled from this phone yet.'
     case 'no-wallet':
-      return 'Connect the desk worker wallet on the home screen to confirm returns.'
+      return 'Connect the desk worker wallet (Desk or Settings) to confirm returns.'
     case 'checking':
       return 'Checking desk staff authorisation…'
     case 'unverified':
@@ -80,26 +82,25 @@ export function ReturnFlowView({
         </View>
       ) : null}
 
-      <Card>
-        <Label muted>Refund</Label>
-        <BodyStrong testID="refund-units" style={tabular}>
-          {units}
-        </BodyStrong>
-        <Caption
-          testID="refund-destination"
-          muted
-          selectable
-          accessibilityLabel={`To original borrower ${loan.borrower ?? 'unknown'}`}
-        >
-          To the original borrower {loan.borrower ? shortAddress(loan.borrower, 6) : '(unknown)'} · loan {loan.loanId}
-        </Caption>
-        <Caption muted>Credited without a second borrower signature. Never to any other wallet.</Caption>
-      </Card>
+      <Section title="Refund">
+        <View style={{ paddingHorizontal: space.l, paddingVertical: space.m, gap: space.xs }}>
+          <Amount testID="refund-units">{units}</Amount>
+          <Caption
+            testID="refund-destination"
+            muted
+            selectable
+            accessibilityLabel={`To original borrower ${loan.borrower ?? 'unknown'}`}
+          >
+            To the original borrower {loan.borrower ? shortAddress(loan.borrower, 6) : '(unknown)'} · loan {loan.loanId}
+          </Caption>
+          <Caption muted>Credited without a second borrower signature. Never to any other wallet.</Caption>
+        </View>
+      </Section>
 
       {step.kind === 'inspect' ? <Inspect assetId={loan.assetId} onInspected={onInspected} /> : null}
 
       {step.kind === 'confirm' || step.kind === 'submitting' ? (
-        <View style={{ gap: space.s }}>
+        <View style={{ gap: space.m }}>
           {step.kind === 'confirm' && step.notice ? (
             <View testID="return-notice">
               <Notice tone="info">{step.notice}</Notice>
@@ -112,6 +113,11 @@ export function ReturnFlowView({
               </Notice>
             </View>
           ) : null}
+          <SignSummary
+            action="Confirm return and refund"
+            amount={formatUnits(loan.principalRaw, loan.decimals)}
+            token={`${testAsset} · to ${loan.borrower ? shortAddress(loan.borrower, 6) : 'the original borrower'}`}
+          />
           <Button
             testID="confirm-return"
             title="Confirm return and refund"
@@ -160,12 +166,12 @@ export function ReturnFlowView({
       ) : null}
 
       {step.kind === 'refunded' ? (
-        <View testID="return-refunded" style={{ gap: space.s }}>
+        <Reveal testID="return-refunded" style={{ gap: space.s }}>
           <Notice tone="success" title="Refunded">
             {`Returned ${formatUtc(step.returnedAt)}. ${units} went back to the original borrower.${step.detail ? ` ${step.detail}` : ''}`}
           </Notice>
           <Button title="Next return" icon={ScanSearch} fill onPress={onDone} />
-        </View>
+        </Reveal>
       ) : null}
 
       {step.kind === 'already-returned' ? (
@@ -206,36 +212,43 @@ function Inspect({ assetId, onInspected }: { assetId: string; onInspected: () =>
         minHeight: 52,
         padding: space.m,
         borderRadius: radius.m,
-        borderWidth: 1.5,
-        borderColor: value ? colors.positive : colors.hairline,
+        borderWidth: 1,
+        borderColor: value ? colors.accent : colors.control,
+        backgroundColor: value ? colors.selected : colors.surface,
       }}
     >
-      <CheckCircle2 size={24} color={value ? colors.positive : colors.faint} />
+      <CheckCircle2 size={24} color={value ? colors.accent : colors.muted} strokeWidth={2} />
       <Body style={{ flex: 1 }}>{label}</Body>
     </Pressable>
   )
   return (
-    <Card>
-      <Label muted>Inspect the unit</Label>
+    <View style={{ gap: space.m }}>
+      <H2>Inspect the unit</H2>
       {check(`The serial on the unit reads ${assetId}`, serial, setSerial, 'inspect-serial')}
       {check('It is the original unit, handed back at this desk', intact, setIntact, 'inspect-original')}
       <Button testID="inspect-done" title="Continue" fill disabled={!serial || !intact} onPress={onInspected} />
-    </Card>
+    </View>
   )
 }
 
 function Steps({ current }: { current: number }) {
-  const { space } = useTheme()
+  const { colors, space } = useTheme()
   return (
-    <View
-      accessibilityLabel={`Step ${current + 1} of 4: ${STEPS[current]}`}
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.xs }}
-    >
-      {STEPS.map((label, i) => (
-        <Badge key={label} tone={i === current ? 'accent' : 'neutral'}>
-          {`${i + 1}. ${label}`}
-        </Badge>
-      ))}
+    <View accessible accessibilityLabel={`Step ${current + 1} of 4: ${STEPS[current]}`} style={{ gap: space.s }}>
+      <View style={{ flexDirection: 'row', gap: space.xs }}>
+        {STEPS.map((label, i) => (
+          <View
+            key={label}
+            style={{
+              flex: 1,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: i <= current ? colors.accent : colors.hairline,
+            }}
+          />
+        ))}
+      </View>
+      <Caption muted style={tabular}>{`Step ${current + 1} of 4 · ${STEPS[current]}`}</Caption>
     </View>
   )
 }
