@@ -7,7 +7,7 @@
 **CoinGecko prices the next loan. Solana keeps the refund exact.**
 
 [**⬇ Download the APK**](https://github.com/jatinvats123/return-desk/releases/latest) &nbsp;·&nbsp;
-[**▶ Watch the demo (under 3 min)**](ADD_YOUTUBE_LINK_HERE) &nbsp;·&nbsp;
+[**▶ Watch the demo (2:30)**](https://youtu.be/1WYcLK3nuu8) &nbsp;·&nbsp;
 [**Try it in 60 seconds**](#try-it-in-60-seconds-no-funds-needed) &nbsp;·&nbsp;
 [**How CoinGecko API is used**](#how-coingecko-api-is-used) &nbsp;·&nbsp;
 [**How Solana Mobile is used**](#how-solana-mobile-is-used)
@@ -45,9 +45,26 @@ How much goes back, and to whom? Today the answer is a spreadsheet, a cash box a
 
 ---
 
+## Demo video
+
+[![Return Desk demo video: phone dead? Refund still exact.](docs/demo-thumbnail.png)](https://youtu.be/1WYcLK3nuu8)
+
+**[▶ Watch on YouTube (2:30)](https://youtu.be/1WYcLK3nuu8)**: a real screen recording on an Android phone with Solflare. Loading screens are sped up and the wallet home screen is cut out. The narration after the intro is an AI voiceover.
+
+| Time | What you see |
+|---|---|
+| [0:25](https://youtu.be/1WYcLK3nuu8?t=25) | **Price the loan:** scan PB-07, deposit from the live CoinGecko SKR price |
+| [0:43](https://youtu.be/1WYcLK3nuu8?t=43) | **Choose the duration:** CoinGecko hourly history, 4 h vs 24 h, "What if SKR drops 10%?" |
+| [1:07](https://youtu.be/1WYcLK3nuu8?t=67) | **Connect and sign:** Mobile Wallet Adapter hand-off to Solflare, practice check-in verified on the phone |
+| [1:26](https://youtu.be/1WYcLK3nuu8?t=86) | **The return problem:** old receipt vs today's estimate, with a simulated CoinGecko outage |
+| [1:48](https://youtu.be/1WYcLK3nuu8?t=108) | **Prove the refund:** the old receipt checked live on Solana devnet, and who signed the refund |
+| [2:11](https://youtu.be/1WYcLK3nuu8?t=131) | **Save the pass and try PB-07 yourself** |
+
+---
+
 ## Screenshots
 
-| Scan checkout: deposit from live CoinGecko price | 4 h vs 24 h: CoinGecko history decides the term | Same item, two loans: receipt checked live on Solana | Return pass: QR and evidence timeline |
+| Scan checkout: deposit from live CoinGecko price | 4 h vs 24 h: CoinGecko history decides the term | Same item, two loans: receipt checked live on Solana | Return pass: verified refund timeline |
 |:---:|:---:|:---:|:---:|
 | ![Scan checkout](docs/screenshots/01-scan-checkout.png) | ![4 h vs 24 h comparison](docs/screenshots/02-compare.png) | ![Same item, two loans](docs/screenshots/03-two-loans.png) | ![Return pass](docs/screenshots/04-return-pass.png) |
 
@@ -69,7 +86,7 @@ You need **one Android phone or emulator**. No tokens, no SOL, no account. A wal
 6. **Break the price feed.** Practice → **PB-07 return challenge** → choose what goes back, then turn on **Simulate a price service outage**.
    → The new-loan estimate disappears. **The refund owed does not change.**
 
-Staff returns (the step that actually moves tokens back) need the registered worker wallet. They're shown in the demo video, not in the judge path. That's deliberate: a stranger's wallet must never get staff rights.
+Staff returns (the step that actually moves tokens back) need the registered worker wallet, so they're not in the judge path. That's deliberate: a stranger's wallet must never get staff rights. You can still inspect a finished worker-signed refund on devnet in step 5 (**Example slip 1**), and the demo video walks through it.
 
 ---
 
@@ -81,7 +98,7 @@ Staff returns (the step that actually moves tokens back) need the registered wor
 | **CoinGecko data at work:** the data drives the product | CoinGecko sets the **deposit size** (live price), decides **which durations the desk may offer** (168 hourly candles → worst-case drawdown over each loan window), gates on **liquidity** (reserve and 24 h volume) and checks **freshness** (last trade ≤ 120 s). Without CoinGecko, no new loan can be priced. | [How CoinGecko API is used](#how-coingecko-api-is-used) · [`service/src/market.ts`](service/src/market.ts) · [`service/src/policy.ts`](service/src/policy.ts) |
 | **Execution:** works end to end, and judges run connect and sign | Signed ARM64 APK. Live HTTPS backend. A deployed devnet program with **verified on-chain bytes**. A real **worker-only refund on devnet**. 567 app tests, 40 backend tests, 24 program scenarios. | [Proof](#proof-it-works) · [Run it yourself](#setup) |
 | **Solana integration:** meaningful MWA or Seeker Connect use | A native Rust program with per-loan vaults, worker-authorized offers, exact funding and atomic refunds. **Seeker Connect / Mobile Wallet Adapter** for connecting, signing messages (check-in, borrowing request) and signing transactions (offer, fund, return). Receipts are verified against **finalized** devnet transactions. | [How Solana Mobile is used](#how-solana-mobile-is-used) · [`chain/src/program.rs`](chain/src/program.rs) |
-| **Design and demo:** clear mobile UX and a 3-minute story | Four tabs (Desk, Activity, Practice, Settings) in plain English. One-thumb flows with a camera fallback on every scan. Flows survive the wallet hand-off and resume where you left them. | [Screenshots](#screenshots) · [Demo video](ADD_YOUTUBE_LINK_HERE) |
+| **Design and demo:** clear mobile UX and a 3-minute story | Four tabs (Desk, Activity, Practice, Settings) in plain English. One-thumb flows with a camera fallback on every scan. Flows survive the wallet hand-off and resume where you left them. | [Screenshots](#screenshots) · [Demo video](https://youtu.be/1WYcLK3nuu8) |
 | **Bonus:** Seeker-specific | Deposits are priced against **SKR**, the Seeker token, using CoinGecko's on-chain SKR data. Built on the official **Seeker Connect** Expo template, with a release-signed APK. | [SKR pricing](#how-coingecko-api-is-used) · [Template provenance](mobile/docs/template-original-sha256.txt) |
 
 ### Submission requirements checklist
@@ -94,7 +111,7 @@ Staff returns (the step that actually moves tokens back) need the registered wor
 | CoinGecko API at the core, attributed where shown | ✅ **Data provided by CoinGecko** sits next to every market number in the app |
 | API key never in the APK | ✅ Keys live only in the backend (Cloudflare Worker secrets). The app calls our HTTPS proxy. Nothing is committed (see [`.gitignore`](.gitignore)). |
 | Deployed (devnet or mainnet) | ✅ Program [`3YsC2nAK…a2sPk`](https://explorer.solana.com/address/3YsC2nAKrBpsHpctqgTyVt8yhi24NcpWhWwejjUa2sPk?cluster=devnet) on devnet; backend live over HTTPS |
-| Public repo, APK in README, demo ≤ 3 min | ✅ This repo · [APK](https://github.com/jatinvats123/return-desk/releases/latest) · [Video](ADD_YOUTUBE_LINK_HERE) |
+| Public repo, APK in README, demo ≤ 3 min | ✅ This repo · [APK](https://github.com/jatinvats123/return-desk/releases/latest) · [Video](https://youtu.be/1WYcLK3nuu8) |
 | Setup steps, `.env.example` with no real keys | ✅ [Setup](#setup) · [`mobile/.env.example`](mobile/.env.example) · [`service/dev-vars.example`](service/dev-vars.example) |
 | 2–4 screenshots | ✅ [Screenshots](#screenshots) |
 | Built from 1 Dec | ✅ All of it: [Built during the hackathon](#built-during-the-hackathon) |
