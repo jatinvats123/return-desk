@@ -22,10 +22,10 @@ reference. Failed refreshes are never replaced with stale observations. The
 adapter has no preview, replay, HTTP cache or shared KV binding. Its request
 budget covers headers and the body, with a two-million-byte response cap.
 
-**F1 live proof pending.** On 2026-12-14, the unauthenticated SKR token data
-endpoint returned HTTP 401. No designated CoinGecko key was present in the
-session environment. The test suite uses synthetic provider responses and
-does not establish a dated live observation. F1 needs an authorized key with
-access to token data and hourly OHLCV, plus the validated devnet practice pair.
+## Live market verification
+
+The [15 December 2026 HTTPS probe](../../integration/judge-api/2026-12-15-https-wifi-F2.jsonl#L2) recorded one SKR snapshot for both terms. Historical lows of $40.66 for four hours and $39.25 for 24 hours both cleared the $36 floor.
+
+The [controlled comparison test](../test/compare.test.ts#L41-L58) uses synthetic prices to exercise the overnight refusal separately. Live token and hourly OHLCV requests require a CoinGecko API key.
 
 USDC hourly history uses the USDC side of SOL/USDC pool Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE, with the returned base mint and ID checked. Both tokens require 168 complete hourly bars. If token metadata omits trade time, the latest trade for the reference mint must be at most 120 seconds old and its price within 5 percent of the aggregate mark. This is a pilot consistency check. A failed check prevents new quotes.

@@ -114,7 +114,7 @@ bytes for **read-only replay**, with no keys and signing disabled. Program ELF
 bytes are omitted. `sample-local.json` and `sample-returned-local.json` are local
 wire examples; none identify a published deployment.
 
-For a one-phone practice return, follow `DEVNET.md` only after explicit approval.
+For a one-phone practice return, use an isolated devnet test desk.
 The seed command creates a fresh isolated desk whose operator differs from its
 test borrower, and leaves a funded PB-07 loan. Give the phone only the public
 verified manifest and the isolated worker's wallet connection. Do not embed or

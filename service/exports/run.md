@@ -2,7 +2,7 @@
 
 Run from `service/` with Node 22.19 or later. The default base URL for mobile
 local development is `http://127.0.0.1:8788`. For a device, point its single
-service URL at an approved reachable Worker. Set devnet wallet and RPC separately.
+service URL at a reachable HTTPS Worker. Set devnet wallet and RPC separately.
 
 ```powershell
 npm ci --no-audit --no-fund --cache .cache/npm
@@ -75,12 +75,12 @@ credentials and borrower information are excluded from application logging.
 2. Use a new Worker named for this project with standalone config and secrets.
    The checked-in config has no account ID, shared bindings or published routes.
    Keep deployment and signing disabled until the designated environment and
-   public identifiers have been independently verified. No deploy was run here.
+   public identifiers have been independently verified.
 3. Use `dev.vars.example` for local names. Set the six public chain values from
    the verified P4 devnet manifest. For quote reads, set `LIVE_QUOTES=true`,
    `COINGECKO_TIER=demo` or `pro`, and the designated `COINGECKO_API_KEY` in
    Worker secrets. SKR additionally needs the designated `JUPITER_API_KEY`.
-   Use the approved isolated Worker’s secret bindings for hosted runs. Keep
+   Store hosted credentials in Worker secrets. Keep
    keys out of URLs, command output, files under version control and mobile.
 4. For an exposed Worker, bind `REQUEST_LIMITER` to a namespace unique to that
    account and project. For example, choose a per-client rate of 30 per 60
@@ -113,14 +113,14 @@ the same credential-free probes. Jupiter returned HTTP 400 in both runtimes
 because the probe omits quote parameters. The remaining 403 is specific to the
 observed local workerd path. Hosted egress has not been verified.
 
-## Isolated judge candidate
+## Hosted pricing service
 
-`wrangler.judge.toml` names a separate Worker, disables preview URLs and starts
-with live pricing off. Public `/v1/*` reads require HTTPS and an available rate
+`wrangler.judge.toml` configures a separate Worker with preview URLs disabled
+and live pricing enabled. Public `/v1/*` reads require HTTPS and an available rate
 binding. The included limit is 10 requests per IP per minute per edge location,
 with the existing eight concurrent requests per isolate. Check the namespace ID
-is unused in the approved account before release. Use a dedicated quota for the
-judge Worker, since per-location rate limiting is approximate.
+is unused in the target account before release. Use a dedicated quota for the
+hosted Worker because per-location rate limiting is approximate.
 
 ```powershell
 npm test
@@ -145,7 +145,7 @@ across quote and compare. The comparison has an 18-second server budget. If it
 fails, the app can use the normal single-term review and the independent devnet
 receipt path. Only a fresh normal quote can enter the staff offer process.
 
-See the [judge probe and rollout instructions](../../integration/judge-api/README.md)
+See the [deployment and verification guide](../../integration/judge-api/README.md)
 for paced HTTP checks, cellular verification, private secret entry and rollback.
-Publishing, hosted use of provider keys, and any costs require approval. The
-public HTTPS endpoint remains unverified.
+The [15 December HTTPS probe](../../integration/judge-api/2026-12-15-https-wifi-F2.jsonl)
+recorded eight successful responses over Wi-Fi. Cellular access was not tested in that run.

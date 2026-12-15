@@ -50,9 +50,8 @@ they do not replace that execution proof or the original runtime suite.
 
 `./scripts/exports.ps1` regenerates the ABI, native error codes, public samples
 and read-only account fixtures from actual SBF execution. See
-`exports/INTEGRATION.md` for the mobile handoff and `exports/DEVNET.md` for
-prepared manual deployment/practice seed steps. `npm run seed:test-assets --
---help` shows the guarded command. Deployment and seeding have not been run.
+[mobile integration](exports/INTEGRATION.md) and [devnet results](../integration/DEVNET-RESULTS.md).
+Run `npm run seed:test-assets -- --help` for practice setup options.
 These local suites are separate from the public v3 trial. The trial verified a
 worker-only devnet refund. Phone-wallet validation remains a separate gate.
 
