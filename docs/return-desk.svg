@@ -39,7 +39,7 @@
         <path d="M28 3 12 19h9l-3 12 16-17h-9z" fill="#10312b"/>
         <text x="64" y="24" font-size="19" font-weight="bold" letter-spacing="2.8" fill="#d8fba2">LONG TAIL<tspan fill="#77ad90">  /  </tspan>SEEKER MOBILE APPS</text>
       </g>
-      <text x="46" y="185" fill="#fffbee" font-size="107" letter-spacing="-5" font-weight="bold">Return Desk</text>
+      <text x="46" y="185" fill="#fffbee" font-size="99" letter-spacing="-5" font-weight="bold">Phone at 0%?</text>
       <g font-size="35" letter-spacing="-.6" fill="#f1f6e9">
         <text x="52" y="247"><tspan fill="#cbf67a" font-weight="bold">CoinGecko</tspan> prices the deposit.</text>
         <text x="52" y="291"><tspan font-weight="bold">Solana</tspan> keeps the refund exact.</text>
