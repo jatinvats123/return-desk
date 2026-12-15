@@ -23,6 +23,8 @@ import {
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Client, createDefaultClient, SolanaCluster } from '@wallet-ui/react-native-kit'
 import { createContext, PropsWithChildren, useCallback, useContext, useMemo, useRef, useState } from 'react'
+import { NativeModules, Platform } from 'react-native'
+import { WalletSession, withWalletSession } from '@/utils/wallet-session'
 
 export interface SeekerWalletAccount {
   address: Address
@@ -68,7 +70,10 @@ export function SeekerWalletProvider({
     inFlight.current = true
     setBusy(true)
     try {
-      return await action()
+      const session = Platform.OS === 'android'
+        ? NativeModules.ReturnDeskWalletSession as WalletSession | undefined
+        : undefined
+      return await withWalletSession(session, action)
     } finally {
       inFlight.current = false
       setBusy(false)

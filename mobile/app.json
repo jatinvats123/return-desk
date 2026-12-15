@@ -67,7 +67,8 @@
         }
       ],
       "./plugins/with-cmake-object-path-max",
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      "./plugins/with-wallet-session"
     ],
     "experiments": {
       "reactCompiler": true,
