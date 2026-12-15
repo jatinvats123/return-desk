@@ -1,6 +1,7 @@
 // LIVE, opt-in only (RETURN_DESK_LIVE_TEST=1): read-only public devnet reads and the approved local price service.
 // Nothing is signed or sent. Skipped in the normal suite.
 import { expect, it } from 'vitest'
+import { laterSlip, readChallenge } from '@/features/check/return-challenge-evidence'
 import { createLiveCompareAdapter } from '@/features/compare/live-compare-adapter'
 import { pilotEvidenceSource } from './evidence-source'
 import { verifyReceipt } from './loan-evidence'
@@ -8,6 +9,17 @@ import { RECEIPT_EXAMPLES } from './pinned'
 import { decide, DROPS, scenarioFor } from '@/features/compare/scenario'
 
 const LIVE = process.env.RETURN_DESK_LIVE_TEST === '1'
+
+it.runIf(LIVE)('verifies the challenge on devnet or confirms that the pinned case has moved on', async () => {
+  const source = pilotEvidenceSource()
+  if (!source) throw new Error('Pilot desk is not configured')
+  const result = await readChallenge(source)
+  expect(result.kind).not.toBe('unavailable')
+  if (result.kind === 'verified') {
+    expect(result.loan.loanId).toBe(laterSlip?.receipt.loanId)
+    expect(result.loan.principalRaw).toBe(laterSlip?.pinned.loan.principalRaw)
+  }
+}, 60_000)
 
 it.runIf(LIVE)(
   'verifies both example slips against devnet with the pinned read-only client',

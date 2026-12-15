@@ -6,7 +6,7 @@ import recorded from '@/config/verified-return.json'
 import pilot from '@/config/devnet-pilot.json'
 import { ChainGateway, ReadyChainSetup } from '@/features/chain/chain-gateway'
 import { parseChainSetup } from '@/features/chain/chain-setup'
-import { canonicalAta, fixedText, loanIdBytes, TOKEN_PROGRAM, type Loan } from '@/generated/chain-client'
+import { canonicalAta, fixedText, loanIdBytes, TOKEN_PROGRAM, type Config, type Loan } from '@/generated/chain-client'
 
 const SIGNATURE = /^[1-9A-HJ-NP-Za-km-z]{64,88}$/
 
@@ -46,19 +46,18 @@ export interface ReceiptTransaction {
 }
 
 /** Native returnLoan (opcode 5), in exported ABI account order. */
-export function receiptReturnAccounts(loan: Loan): string[] | null {
+export function receiptReturnAccounts(loan: Loan, trustedDesk?: Config): string[] | null {
   try {
-    const setup = parseChainSetup(pilot)
+    const config = trustedDesk ?? pilot.config
     if (
-      setup.status !== 'ready' ||
-      loan.programId !== setup.config.programId ||
-      loan.deskId !== setup.config.deskId ||
-      loan.worker !== setup.config.worker ||
-      !Object.values(setup.config.mints).includes(loan.mint)
+      loan.programId !== config.programId ||
+      loan.deskId !== config.deskId ||
+      loan.worker !== config.worker ||
+      !Object.values(config.mints).includes(loan.mint)
     )
       return null
     const program = new PublicKey(loan.programId)
-    const desk = new PublicKey(setup.config.deskAddress)
+    const desk = new PublicKey(config.deskAddress)
     const asset = PublicKey.findProgramAddressSync(
       [Buffer.from('asset'), desk.toBuffer(), fixedText(loan.assetId, 16)],
       program,
@@ -97,8 +96,8 @@ export interface ReceiptSource {
  * original borrower account credited exactly the principal and the loan vault debited exactly the principal. Anything
  * less is not a refund proof. Never applied to a transaction found for a different loan.
  */
-export function returnTransactionProof(loan: Loan, tx: ReceiptTransaction): { ok: boolean; credit: bigint | null } {
-  const bound = receiptReturnAccounts(loan)
+export function returnTransactionProof(loan: Loan, tx: ReceiptTransaction, trustedDesk?: Config): { ok: boolean; credit: bigint | null } {
+  const bound = receiptReturnAccounts(loan, trustedDesk)
   if (!bound) return { ok: false, credit: null }
   const [, , , , , borrowerAta, vault] = bound
   const amount = (list: TokenBalance[], key: string) => {

@@ -225,15 +225,16 @@ describe('worker offer', () => {
     )
   }
 
-  it('needs a valid borrower, the verified worker and a live quote before it can be created', async () => {
+  it('needs a valid borrower, the verified worker and a live quote before it can be reviewed', async () => {
     const screen = await renderBuilder(mockQuoteAdapter(async () => liveQuote(BOUND), 'live'))
-    const create = await screen.findByTestId('offer-create')
-    expect(create).toBeDisabled()
+    const review = await screen.findByTestId('offer-review')
+    expect(review).toBeDisabled()
     expect(screen.getByTestId('offer-reason')).toHaveTextContent(/borrower wallet/)
     await fireEvent.changeText(screen.getByTestId('offer-borrower'), LOCAL.config.worker)
-    expect(create).toBeDisabled()
+    expect(review).toBeDisabled()
     await fireEvent.changeText(screen.getByTestId('offer-borrower'), LOCAL.borrower)
-    await waitFor(() => expect(create).toBeEnabled())
+    await waitFor(() => expect(review).toBeEnabled())
+    expect(screen.queryByTestId('offer-create')).toBeNull()
   })
 
   it('names the borrower as refund destination and re-reads an unanswered send instead of resending', async () => {
@@ -241,7 +242,10 @@ describe('worker offer', () => {
     await fireEvent.changeText(await screen.findByTestId('offer-borrower'), LOCAL.borrower)
     expect(screen.getByTestId('term-destination')).toHaveTextContent(/the borrower who locks the deposit/)
     expect(screen.getByTestId('term-destination')).not.toHaveTextContent(/the wallet that signs/)
-    const create = screen.getByTestId('offer-create')
+    const review = screen.getByTestId('offer-review')
+    await waitFor(() => expect(review).toBeEnabled())
+    await fireEvent.press(review)
+    const create = await screen.findByTestId('offer-create')
     await waitFor(() => expect(create).toBeEnabled())
     await fireEvent.press(create)
     expect(await screen.findByTestId('offer-pending')).toHaveTextContent(/No confirmed result/)
@@ -257,7 +261,7 @@ describe('worker offer', () => {
       { kind: 'unverified' },
     )
     await fireEvent.changeText(await unverified.findByTestId('offer-borrower'), LOCAL.borrower)
-    expect(unverified.getByTestId('offer-create')).toBeDisabled()
+    expect(unverified.getByTestId('offer-review')).toBeDisabled()
     expect(unverified.getByTestId('offer-reason')).toHaveTextContent(/desk worker/)
   })
 
@@ -265,7 +269,7 @@ describe('worker offer', () => {
     const replay = await renderBuilder(mockQuoteAdapter(async () => ({ ...REPLAY_4H, ...BOUND })))
     await fireEvent.changeText(await replay.findByTestId('offer-borrower'), LOCAL.borrower)
     await waitFor(() => expect(replay.getByTestId('offer-reason')).toHaveTextContent(/replay/i))
-    expect(replay.getByTestId('offer-create')).toBeDisabled()
+    expect(replay.getByTestId('offer-review')).toBeDisabled()
   })
 
   it('explains a failed price feed without touching returns', async () => {
@@ -273,6 +277,6 @@ describe('worker offer', () => {
       mockQuoteAdapter(async () => Promise.reject(new QuoteError('unavailable', 'Feed down (STALE_DATA)')), 'live'),
     )
     expect(await screen.findByTestId('offer-quote-error')).toHaveTextContent(/STALE_DATA.*Returns are not affected/)
-    expect(screen.getByTestId('offer-create')).toBeDisabled()
+    expect(screen.getByTestId('offer-review')).toBeDisabled()
   })
 })

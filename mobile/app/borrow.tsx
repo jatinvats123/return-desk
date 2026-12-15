@@ -4,12 +4,12 @@ import { useState } from 'react'
 import { DeskHeader } from '@/components/desk-header'
 import { Button, Screen } from '@/components/ui'
 import { BorrowReview } from '@/features/borrow/borrow-review'
-import { OfferPanel } from '@/features/borrow/offer-panel'
 import { CheckInPanel } from '@/features/checkin/checkin-panel'
 import { ComparePanel } from '@/features/compare/compare-panel'
 import { TermHours } from '@/constants/desk-config'
 import { DeskCode, parseManualCode } from '@/features/intake/desk-code'
 import { ItemIntake } from '@/features/intake/item-intake'
+import { BorrowOfferArea } from '@/features/request/borrow-offer-area'
 
 /** Optional entry from the comparison: `?asset=PB-07&term=24`. Only a known item and a supported term are taken. */
 function initialFrom(params: { asset?: string; term?: string }) {
@@ -56,7 +56,8 @@ export default function BorrowScreen() {
                   }}
                 />
               ) : null}
-              <OfferPanel item={item} quote={quote} gate={gate} refreshing={refreshing} />
+              {/* Onchain offer and the signed borrowing request QR. The request is bound to the selected term. */}
+              <BorrowOfferArea item={item} term={term} quote={quote} gate={gate} refreshing={refreshing} />
               <CheckInPanel quote={quote} gate={gate} onRefresh={refresh} />
             </>
           )}

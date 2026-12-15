@@ -19,6 +19,7 @@ import { formatUnits } from '@/utils/token-units'
 import { formatUtc, useNow } from '@/utils/use-now'
 import { compareOfferToQuote } from './offer-terms'
 import { ShowPassButton } from '@/features/pass/show-pass-button'
+import type { VerifiedBorrowRequest } from '@/features/request/borrow-request'
 
 type Status =
   | { kind: 'idle'; notice?: string }
@@ -34,11 +35,14 @@ type Status =
 export function OfferPanel({
   item,
   quote,
+  request,
 }: {
   item: DeskCode
   quote?: Quote
   gate: SignGate
   refreshing: boolean
+  /** The borrower's own verified request this offer answers, so any change the desk made is spelled out. */
+  request?: VerifiedBorrowRequest | null
 }) {
   const { space } = useTheme()
   const gateway = useChain()
@@ -95,12 +99,22 @@ export function OfferPanel({
 
   if (!offer) {
     return (
-      <View testID="offer-none">
+      <View testID="offer-none" style={{ gap: space.s }}>
         <Notice tone="info" title="No offer yet">
           {account
-            ? `Desk staff prepare each deposit offer for one wallet. Ask them for ${item.assetId} to ${shortAddress(account.address, 6)}, or sign the practice check-in below.`
+            ? `Desk staff prepare each deposit offer for one wallet. Show them your borrowing request below, or ask them to type ${shortAddress(account.address, 6)} for ${item.assetId}.`
             : 'Connect your wallet on the home screen, then ask desk staff to prepare an offer.'}
         </Notice>
+        {account ? (
+          <Button
+            testID="check-offer"
+            title="Check for offer"
+            variant="ghost"
+            icon={RefreshCw}
+            loading={loan.isFetching}
+            onPress={() => void loan.refetch()}
+          />
+        ) : null}
       </View>
     )
   }
@@ -224,6 +238,8 @@ export function OfferPanel({
         </Caption>
       </Card>
 
+      {request ? <RequestComparison offer={offer} request={request} units={units} /> : null}
+
       {mismatches.length ? (
         <View testID="offer-mismatch">
           <Notice tone="info" title="The latest estimate differs from the staff offer">
@@ -269,6 +285,21 @@ export function OfferPanel({
           </Caption>
         </View>
       )}
+    </View>
+  )
+}
+
+/** States plainly what the desk committed against what the borrower asked for. The request never carried an amount. */
+function RequestComparison({ offer, request, units }: { offer: Loan; request: VerifiedBorrowRequest; units: string }) {
+  const changed = offer.termHours !== request.termHours
+  return (
+    <View testID="offer-vs-request">
+      <Notice tone={changed ? 'warn' : 'success'} title={changed ? 'Changed from your request' : 'Offer received for your request'}>
+        {(changed
+          ? `Term: the desk offered ${offer.termHours} hours; you asked for ${request.termHours} hours. Sign only if you accept ${offer.termHours} hours.`
+          : `Term: ${offer.termHours} hours, as you asked.`) +
+          `\nDeposit: ${units}, set by the desk from fresh CoinGecko-based terms. Your request named no amount.`}
+      </Notice>
     </View>
   )
 }
