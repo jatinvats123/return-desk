@@ -13,6 +13,8 @@ from zipfile import ZipFile
 ALLOWED_PERMISSIONS = {
     'android.permission.CAMERA',
     'android.permission.INTERNET',
+    # Short-lived, non-exported service keeps the user-initiated wallet handoff alive.
+    'android.permission.FOREGROUND_SERVICE',
     'android.permission.VIBRATE',
     'android.permission.ACCESS_NETWORK_STATE',
     'android.permission.MODIFY_AUDIO_SETTINGS',
