@@ -30,7 +30,7 @@ Each is listed with what is needed. Expected results are the ones described in t
    permission allowlist, origin embedded, no loopback or keys). ≥3 GiB free disk required (6.9 GiB at last check).
 3. Clean install on the phone, cellular, fresh wallet: Check a return → PB-07 → slip 1 → slip 2 → compare → −10% →
    fresh quote → connect → sign practice check-in → switch apps and back. Separately: camera scan of the laptop QR
-   (`demo/SHOW-ON-LAPTOP.html`), camera denied → manual, Return Pass QR scanned by another reader, save →
+   (`demo/TAG.svg`), camera denied → manual, Return Pass QR scanned by another reader, save →
    airplane mode → "Saved copy · status unknown", 360 dp + largest font, TalkBack, first-verdict time (target ≤30 s).
 4. Worker offer, exact borrower funding, worker-only return with price provider down, borrower offline, signature
    refusal, duplicate, interrupted confirmation, restart: needs an authorized worker wallet on a separate test client and
