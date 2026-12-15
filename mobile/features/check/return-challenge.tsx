@@ -95,6 +95,7 @@ export function ReturnChallenge({ source }: { source: EvidenceSource | null }) {
         </>
       )}
       <Button title="Check a receipt for PB-07" variant="ghost" onPress={() => router.push('/check?start=sample')} />
+      <Button title="Try your own devnet refund" variant="secondary" onPress={() => router.push('/check?start=training')} />
     </View>
   )
 }
