@@ -5,7 +5,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { act, fireEvent, waitFor } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import DeskScreen from '@/app/desk'
+import DeskScreen from '@/app/(tabs)/return'
 import { BorrowReview } from '@/features/borrow/borrow-review'
 import { OfferPanel } from '@/features/borrow/offer-panel'
 import { OfferBuilder } from '@/features/offer/offer-builder'

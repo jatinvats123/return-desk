@@ -1,10 +1,10 @@
 import { router } from 'expo-router'
-import { FlaskConical, ListChecks, ScanLine } from 'lucide-react-native'
+import { FlaskConical, ListChecks } from 'lucide-react-native'
 import { useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { DeskHeader } from '@/components/desk-header'
-import { Body, Button, Caption, Card, Code, Label, Notice, Screen } from '@/components/ui'
+import { Body, Button, Caption, Notice } from '@/components/ui'
+import { UnitHeader } from '@/components/unit-header'
 import { DEFAULT_DESK_ID } from '@/constants/desk-config'
 import { useTheme } from '@/constants/theme'
 import { useChain } from '@/features/chain/use-chain'
@@ -16,18 +16,31 @@ import { useActiveLoan } from '@/features/loan/use-loan'
 import { OfferBuilder } from '@/features/offer/offer-builder'
 import { PendingReturnsList, pendingReturnsKey } from '@/features/return/pending-returns-list'
 import { ReturnFlowView } from '@/features/return/return-flow-view'
-import { useReturnFlow } from '@/features/return/use-return-flow'
+import { ReturnStep, useReturnFlow } from '@/features/return/use-return-flow'
 import { useReturnProgram, useStaffState } from '@/features/return/use-return-program'
+import { FlowScope, type FlowId, useReportStage } from '@/features/session/flow-sessions'
 import { formatError } from '@/utils/format-error'
 import { shortAddress } from '@/utils/short-address'
 import { formatUtc, useNow } from '@/utils/use-now'
 
-/** Desk worker flow: Scan unit → Inspect serial → Confirm return → Pending → Refunded / Already returned. */
-export default function DeskScreen() {
+export type CounterIntent = 'checkout' | 'return'
+
+const PROMPT: Record<CounterIntent, string> = {
+  checkout: 'Scan the tag on the power bank you are lending.',
+  return: 'Scan the tag on the returned power bank, or a unit to lend.',
+}
+
+/**
+ * The staff side of the counter for one scanned unit. Whatever the intent, the unit's real loan decides what happens:
+ * no loan → prepare an offer for a borrower; an active loan → inspect, confirm and refund; an open offer → wait for the
+ * borrower. Checkout opens straight on the tag scanner; Return also lists unconfirmed returns and the prepared loan.
+ */
+export function DeskCounter({ intent }: { intent: CounterIntent }) {
   const { space } = useTheme()
   const [item, setItem] = useState<(DeskCode & { loanId?: string }) | null>(null)
+  const flow: FlowId = intent
   return (
-    <Screen testID="desk-screen" header={<DeskHeader title="Return at desk" />}>
+    <FlowScope flow={flow} item={item?.assetId ?? null}>
       {item ? (
         <DeskIntake
           key={item.code + (item.loanId ?? '')}
@@ -36,21 +49,25 @@ export default function DeskScreen() {
           onDone={() => setItem(null)}
         />
       ) : (
-        <View style={{ gap: space.l }}>
+        <View style={{ gap: space.xl }}>
           <StaffOnlyNotice />
-          <PendingReturnsList />
-          <ItemIntake prompt="Scan the tag on the returned power bank, or a unit to lend." onItem={setItem} />
-          <PreparedLoanAction onLoad={setItem} />
-          <Button
-            testID="open-operator"
-            title="Issued and unresolved loans"
-            variant="ghost"
-            icon={ListChecks}
-            onPress={() => router.push('/operator')}
-          />
+          {intent === 'return' ? <PendingReturnsList /> : null}
+          <ItemIntake prompt={PROMPT[intent]} onItem={setItem} />
+          {intent === 'return' ? (
+            <>
+              <PreparedLoanAction onLoad={setItem} />
+              <Button
+                testID="open-operator"
+                title="Issued and unresolved loans"
+                variant="ghost"
+                icon={ListChecks}
+                onPress={() => router.push('/operator')}
+              />
+            </>
+          ) : null}
         </View>
       )}
-    </Screen>
+    </FlowScope>
   )
 }
 
@@ -65,7 +82,7 @@ function PreparedLoanAction({ onLoad }: { onLoad: (item: DeskCode & { loanId: st
   if (!gateway || !prepared || staff.kind !== 'verified') return null
   const deskId = gateway.config.deskId
   return (
-    <View testID="prepared-loan">
+    <View testID="prepared-loan" style={{ gap: 4 }}>
       <Button
         testID="open-prepared-loan"
         title="Open prepared trial loan"
@@ -88,7 +105,7 @@ function PreparedLoanAction({ onLoad }: { onLoad: (item: DeskCode & { loanId: st
 }
 
 function DeskIntake({ item, loanId, onDone }: { item: DeskCode; loanId?: string; onDone: () => void }) {
-  const { space } = useTheme()
+  const { colors, space } = useTheme()
   const chain = useChain()
   const program = useReturnProgram()
   const staff = useStaffState(item.deskId)
@@ -104,15 +121,16 @@ function DeskIntake({ item, loanId, onDone }: { item: DeskCode; loanId?: string;
   // loan) must not unmount the flow and hide its outcome.
   const [pinned, setPinned] = useState<LoanRecord | null>(null)
   if (!pinned && loan.data) setPinned(loan.data)
+  useReportStage(
+    pinned?.loan.status === 'OFFERED'
+      ? 'Offer sent · the borrower locks the deposit next'
+      : loan.isPending && !pinned
+        ? 'Reading the unit’s loan'
+        : null,
+  )
   return (
-    <View style={{ gap: space.l }}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-          <Label muted>Returned item</Label>
-          <Button testID="rescan" title="Scan another" variant="ghost" size="sm" icon={ScanLine} onPress={onDone} />
-        </View>
-        <Code>{item.assetId}</Code>
-      </Card>
+    <View style={{ gap: space.xl }}>
+      <UnitHeader assetId={item.assetId} deskId={item.deskId} onRescan={onDone} />
       {pinned && pinned.loan.status === 'OFFERED' ? (
         <View testID="loan-offered">
           <Notice tone="info" title="Offered, not yet funded">
@@ -129,7 +147,7 @@ function DeskIntake({ item, loanId, onDone }: { item: DeskCode; loanId?: string;
         <WorkerReturn record={pinned} onDone={onDone} />
       ) : loan.isPending ? (
         <View testID="loan-loading" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <ActivityIndicator />
+          <ActivityIndicator color={colors.accent} />
           <Body muted>Looking up the active loan…</Body>
         </View>
       ) : loan.isError ? (
@@ -139,7 +157,7 @@ function DeskIntake({ item, loanId, onDone }: { item: DeskCode; loanId?: string;
           </Notice>
         </View>
       ) : (
-        <View style={{ gap: space.l }}>
+        <View style={{ gap: space.xl }}>
           <View testID="loan-none">
             <Notice tone="info" title={loanId ? 'Trial loan not found' : 'No active loan'}>
               {loanId
@@ -157,12 +175,24 @@ function DeskIntake({ item, loanId, onDone }: { item: DeskCode; loanId?: string;
   )
 }
 
+const RETURN_STAGE: Record<ReturnStep['kind'], string> = {
+  inspect: 'Inspect the unit',
+  confirm: 'Confirm the refund in your wallet',
+  submitting: 'Waiting for your wallet',
+  pending: 'Refund sent · check its status',
+  checking: 'Checking the refund on Solana',
+  refunded: 'Refunded',
+  'already-returned': 'Already returned',
+  error: 'Stopped · ask an operator',
+}
+
 function WorkerReturn({ record, onDone }: { record: LoanRecord; onDone: () => void }) {
   const program = useReturnProgram()
   const staff = useStaffState(record.loan.deskId)
   const queryClient = useQueryClient()
   const flow = useReturnFlow(record, program, staff.kind === 'verified' ? staff.worker : null)
   const now = useNow()
+  useReportStage(RETURN_STAGE[flow.step.kind])
   return (
     <>
       <LoanCard record={flow.step.record} now={now} audience="desk" />
@@ -182,7 +212,7 @@ function WorkerReturn({ record, onDone }: { record: LoanRecord; onDone: () => vo
 }
 
 /** Tells visitors up front that this screen acts only for the configured desk worker. */
-function StaffOnlyNotice() {
+export function StaffOnlyNotice() {
   const staff = useStaffState(DEFAULT_DESK_ID)
   if (staff.kind === 'verified') return null
   return (

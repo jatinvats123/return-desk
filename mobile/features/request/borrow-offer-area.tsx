@@ -1,14 +1,16 @@
-import { Hourglass, PenLine, QrCode, RefreshCw, RotateCcw, Wallet, X } from 'lucide-react-native'
+import { PenLine, QrCode, RefreshCw, RotateCcw, Wallet, X } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
-import { ActivityIndicator, View } from 'react-native'
+import { useWindowDimensions, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Code, Label, Notice } from '@/components/ui'
+import { NextUp, SignSummary } from '@/components/sign-summary'
+import { Body, Button, Caption, Divider, Field, H2, Mono, Notice } from '@/components/ui'
 import { DESKS, TermHours } from '@/constants/desk-config'
 import { tabular, useTheme } from '@/constants/theme'
 import { OfferPanel } from '@/features/borrow/offer-panel'
 import { useChain } from '@/features/chain/use-chain'
 import { DeskCode } from '@/features/intake/desk-code'
 import { useActiveLoan } from '@/features/loan/use-loan'
+import { useReportStage } from '@/features/session/flow-sessions'
 import { Quote, SignGate } from '@/features/quote/quote'
 import { returnErrorCode } from '@/features/return/return-program'
 import { useAppActive } from '@/utils/use-app-active'
@@ -99,6 +101,17 @@ export function BorrowOfferArea({
   const polling = waiting && active && now < pollUntil
   // A second observer of the same query only adds the interval; React Query stops it when this unmounts.
   useActiveLoan(gateway && polling ? item : null, { refetchInterval: polling ? pollMs : false })
+  useReportStage(
+    matched
+      ? 'Offer received · review and lock your deposit'
+      : waiting
+        ? 'Waiting for desk staff to scan your request'
+        : state.kind === 'review' || state.kind === 'signing'
+          ? 'Sign your borrowing request'
+          : taken && offer?.borrower === address
+            ? 'Deposit locked · return by the due time'
+            : 'Show the desk your request',
+  )
 
   function start() {
     if (!address || busy.current) return
@@ -217,72 +230,81 @@ function RequestEntry({
   onSign: (challenge: BorrowRequestChallenge, epoch: number) => void
   onCancel: () => void
 }) {
-  const { space } = useTheme()
+  const { colors, radius, space } = useTheme()
   return (
-    <View testID="request-entry">
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-          <QrCode size={18} />
-          <Label>Borrowing request for the desk</Label>
-        </View>
+    <View testID="request-entry" style={{ gap: space.m }}>
+      <View style={{ gap: space.xs }}>
+        <H2>Show the desk your request</H2>
         <Body muted>
-          {`Show desk staff a signed QR with your wallet, ${item.assetId} and ${term} hours, so they do not have to type your address. ` +
+          {`A signed QR with your wallet, ${item.assetId} and ${term} hours, so desk staff do not have to type your address. ` +
             'It reserves nothing, approves no deposit and moves no tokens. The deposit is set by the desk and you sign it separately.'}
         </Body>
+      </View>
 
-        {state.kind === 'idle' && state.notice ? (
-          <View testID="request-notice">
-            <Notice tone={state.notice.tone}>{state.notice.text}</Notice>
-          </View>
-        ) : null}
+      {state.kind === 'idle' && state.notice ? (
+        <View testID="request-notice">
+          <Notice tone={state.notice.tone}>{state.notice.text}</Notice>
+        </View>
+      ) : null}
 
-        {state.kind === 'review' || state.kind === 'signing' ? (
-          <View testID="request-review" style={{ gap: space.s }}>
-            <Caption muted>Your wallet will ask you to sign exactly this text:</Caption>
-            <Code testID="request-text" selectable>
+      {state.kind === 'review' || state.kind === 'signing' ? (
+        <View testID="request-review" style={{ gap: space.m }}>
+          <SignSummary
+            action="Sign borrowing request"
+            amount={null}
+            token={null}
+            detail="A message signature, not a transaction."
+          />
+          <Caption muted>Your wallet will ask you to sign exactly this text:</Caption>
+          <View
+            style={{
+              padding: space.m,
+              borderRadius: radius.m,
+              backgroundColor: colors.elevated,
+            }}
+          >
+            <Mono testID="request-text" selectable>
               {state.challenge.text}
-            </Code>
-            <Button
-              testID="request-sign"
-              title="Sign request in wallet"
-              icon={PenLine}
-              fill
-              loading={state.kind === 'signing'}
-              disabled={state.kind === 'signing'}
-              onPress={() => onSign(state.challenge, state.epoch)}
-            />
-            <Button
-              testID="request-cancel"
-              title="Cancel"
-              variant="ghost"
-              icon={X}
-              disabled={state.kind === 'signing'}
-              onPress={onCancel}
-            />
+            </Mono>
           </View>
-        ) : !address ? (
           <Button
-            testID="request-connect"
-            title="Connect wallet"
-            variant="secondary"
-            icon={Wallet}
+            testID="request-sign"
+            title="Sign request in wallet"
+            icon={PenLine}
             fill
-            loading={connecting}
-            onPress={onConnect}
+            loading={state.kind === 'signing'}
+            disabled={state.kind === 'signing'}
+            onPress={() => onSign(state.challenge, state.epoch)}
           />
-        ) : (
           <Button
-            testID="request-start"
-            title="Show borrowing request"
-            variant="secondary"
-            icon={QrCode}
-            fill
-            onPress={onStart}
+            testID="request-cancel"
+            title="Cancel"
+            variant="ghost"
+            icon={X}
+            disabled={state.kind === 'signing'}
+            onPress={onCancel}
           />
-        )}
-      </Card>
+        </View>
+      ) : !address ? (
+        <Button
+          testID="request-connect"
+          title="Connect wallet"
+          icon={Wallet}
+          fill
+          loading={connecting}
+          onPress={onConnect}
+        />
+      ) : (
+        <Button testID="request-start" title="Show borrowing request" icon={QrCode} fill onPress={onStart} />
+      )}
     </View>
   )
+}
+
+/** Largest comfortable scanning size for the request QR on this screen width, within 20 dp gutters. */
+function useQrSize() {
+  const { width } = useWindowDimensions()
+  return Math.max(200, Math.min(320, width - 2 * 20 - 2 * 16))
 }
 
 function RequestWaiting({
@@ -306,60 +328,73 @@ function RequestWaiting({
   onNew: () => void
   onCancel: () => void
 }) {
-  const { space } = useTheme()
+  const { colors, radius, space } = useTheme()
+  const qrSize = useQrSize()
   const expiresAt = request.expiresAt * 1000
   const expired = now >= expiresAt
   return (
     <View testID="request-showing" style={{ gap: space.l }}>
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-          <Label muted>Borrowing request</Label>
-          <Badge tone="practice">Signed request · not a deposit</Badge>
-        </View>
-        {expired ? (
-          <View testID="request-expired">
-            <Notice tone="warn" title="Request expired">
-              {polling
-                ? 'This QR can no longer be scanned. If the desk already scanned it, their offer can still appear here.'
-                : 'No offer arrived for this request. Show a new request, or tap Check for offer if staff just created one.'}
-            </Notice>
-          </View>
-        ) : (
-          <RequestQr code={request.code} />
-        )}
-        <Row label="Wallet" value={shortAddress(request.wallet, 6)} />
-        <Row
-          label="Item"
-          value={`${request.assetId} · desk ${request.deskId} (${DESKS[request.deskId]?.returnPoint ?? request.deskId})`}
-        />
-        <Row label="Requested term" value={`${request.termHours} hours`} testID="request-term" />
-        <Caption testID="request-expiry" muted style={tabular}>
-          {expired
-            ? `Expired ${formatUtc(new Date(expiresAt).toISOString())}`
-            : `Scannable for ${formatDuration(expiresAt - now)} · Solana devnet`}
-        </Caption>
-        <Caption muted>
-          This request shows only your wallet and the term you want. It does not reserve the unit, approve a deposit or
-          move tokens.
-        </Caption>
-      </Card>
-
-      <View testID="request-waiting" style={{ gap: space.s }}>
-        <Notice tone="info" title="Waiting for the desk">
-          Ask desk staff to scan this code. Their offer appears here with the exact deposit. Nothing is signed until you
-          review it.
-        </Notice>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-          {polling ? <ActivityIndicator /> : <Hourglass size={16} />}
-          <Caption testID="request-poll" muted>
+      {expired ? (
+        <View testID="request-expired">
+          <Notice tone="warn" title="Request expired">
             {polling
-              ? `Checking for an offer every ${Math.max(1, Math.round(pollMs / 1000))} s while this screen is open.`
-              : 'Automatic checks stopped.'}
+              ? 'This QR can no longer be scanned. If the desk already scanned it, their offer can still appear here.'
+              : 'No offer arrived for this request. Show a new request, or tap Check for offer if staff just created one.'}
+          </Notice>
+        </View>
+      ) : (
+        <View
+          style={{
+            alignItems: 'center',
+            gap: space.s,
+            paddingVertical: space.l,
+            borderRadius: radius.xl,
+            backgroundColor: '#FFFFFF',
+            borderWidth: 1,
+            borderColor: colors.hairline,
+          }}
+        >
+          <RequestQr code={request.code} size={qrSize} />
+          <Caption testID="request-expiry" muted style={tabular}>
+            {`Scannable for ${formatDuration(expiresAt - now)} · Solana devnet`}
           </Caption>
         </View>
+      )}
+
+      <View testID="request-waiting" style={{ gap: space.s }}>
+        <NextUp who="Desk staff" action="Scan this code with the desk phone" waiting={polling} testID="request-next" />
+        <Body muted>
+          Waiting for the desk. Their offer appears here with the exact deposit. Nothing is signed until you review it.
+        </Body>
+        <Caption testID="request-poll" muted>
+          {polling
+            ? `Checking for an offer every ${Math.max(1, Math.round(pollMs / 1000))} s while this request is open.`
+            : 'Automatic checks stopped.'}
+        </Caption>
         {error ? (
           <Caption testID="request-check-error" muted>{`Last check failed: ${error}. Still waiting.`}</Caption>
         ) : null}
+      </View>
+
+      <View>
+        <Field label="Wallet" value={shortAddress(request.wallet, 6)} />
+        <Divider />
+        <Field label="Item" value={`${request.assetId} · ${DESKS[request.deskId]?.returnPoint ?? request.deskId}`} />
+        <Divider />
+        <Field label="Requested term" value={`${request.termHours} hours`} testID="request-term" />
+        {expired ? (
+          <>
+            <Divider />
+            <Field label="Expired" value={formatUtc(new Date(expiresAt).toISOString())} testID="request-expiry" />
+          </>
+        ) : null}
+      </View>
+      <Caption muted>
+        This request shows only your wallet and the term you want. It does not reserve the unit, approve a deposit or
+        move tokens.
+      </Caption>
+
+      <View style={{ gap: space.s }}>
         <Button
           testID="check-offer"
           title="Check for offer"
@@ -374,15 +409,6 @@ function RequestWaiting({
         ) : null}
         <Button testID="request-close" title="Close request" variant="ghost" icon={X} onPress={onCancel} />
       </View>
-    </View>
-  )
-}
-
-function Row({ label, value, testID }: { label: string; value: string; testID?: string }) {
-  return (
-    <View testID={testID} style={{ gap: 2, paddingVertical: 2 }}>
-      <Label muted>{label}</Label>
-      <BodyStrong style={tabular}>{value}</BodyStrong>
     </View>
   )
 }

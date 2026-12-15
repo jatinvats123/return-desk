@@ -1,59 +1,73 @@
 import { router } from 'expo-router'
-import { ChevronLeft, FlaskConical, Globe } from 'lucide-react-native'
+import { ArrowLeft } from 'lucide-react-native'
+import type { ReactNode } from 'react'
 import { View } from 'react-native'
-import { Badge, PressableScale, Title } from '@/components/ui'
+import { Caption, Display, PressableScale, Title } from '@/components/ui'
+import { PracticeStatus } from '@/components/practice-status'
 import { useTheme } from '@/constants/theme'
 
-/** The network and practice status chips. The pilot contract requires both on every screen. */
-export function PracticeStatus() {
-  const { space } = useTheme()
-  return (
-    <View
-      testID="practice-status"
-      accessible
-      accessibilityLabel="Solana devnet. Practice mode with valueless test tokens."
-      style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.s }}
-    >
-      <Badge tone="accent" icon={Globe}>
-        Devnet
-      </Badge>
-      <Badge tone="practice" icon={FlaskConical}>
-        Practice · test tokens
-      </Badge>
-    </View>
-  )
+export { PracticeStatus } from '@/components/practice-status'
+
+/** Leaves a flow or document: back through history, or to Desk when there is none. */
+export function goBack() {
+  if (router.canGoBack()) router.back()
+  else router.replace('/')
 }
 
-/** Sub-screen header: back, title, and the practice status chips. */
-export function DeskHeader({ title, onBack }: { title: string; onBack?: () => void }) {
+/** Header for a pushed screen or a focused flow: back, title, network chip. */
+export function DeskHeader({ title, onBack, subtitle }: { title: string; onBack?: () => void; subtitle?: string }) {
   const { colors, space } = useTheme()
   return (
     <View
       style={{
-        paddingHorizontal: space.l,
-        paddingTop: space.s,
-        paddingBottom: space.m,
-        gap: space.s,
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: space.xs,
+        minHeight: 56,
+        paddingLeft: space.xs,
+        paddingRight: space.xl,
         borderBottomWidth: 1,
         borderBottomColor: colors.hairline,
+        backgroundColor: colors.background,
       }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.s }}>
-        <PressableScale
-          testID="header-back"
-          accessibilityRole="button"
-          accessibilityLabel="Back"
-          hitSlop={8}
-          onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))}
-          style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center', marginLeft: -space.s }}
-        >
-          <ChevronLeft size={26} color={colors.text} />
-        </PressableScale>
-        <Title style={{ flex: 1 }} numberOfLines={1} accessibilityRole="header">
+      <PressableScale
+        testID="header-back"
+        accessibilityRole="button"
+        accessibilityLabel="Back"
+        onPress={onBack ?? goBack}
+        borderless
+        style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <ArrowLeft size={24} color={colors.text} strokeWidth={2} />
+      </PressableScale>
+      <View style={{ flex: 1 }}>
+        <Title numberOfLines={1} accessibilityRole="header">
           {title}
         </Title>
+        {subtitle ? (
+          <Caption muted numberOfLines={1}>
+            {subtitle}
+          </Caption>
+        ) : null}
       </View>
-      <PracticeStatus />
+      <PracticeStatus compact />
+    </View>
+  )
+}
+
+/** Header for a tab's root screen: a large title with one trailing control. */
+export function TabHeader({ title, trailing, below }: { title: string; trailing?: ReactNode; below?: ReactNode }) {
+  const { space } = useTheme()
+  return (
+    <View style={{ paddingHorizontal: space.xl, paddingTop: space.l, paddingBottom: space.s, gap: space.s }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.m }}>
+        <Display style={{ flexShrink: 1 }} numberOfLines={1}>
+          {title}
+        </Display>
+        {trailing}
+      </View>
+      {below}
     </View>
   )
 }

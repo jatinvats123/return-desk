@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import { Linking, TextInput, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Body, Button, Caption, Card, H1, Label, Notice } from '@/components/ui'
+import { Reveal } from '@/components/reveal'
+import { SignSummary } from '@/components/sign-summary'
+import { Amount, Body, Button, Caption, Card, H2, Label, Notice } from '@/components/ui'
 import { useTheme } from '@/constants/theme'
 import { useChainSender } from '@/features/chain/use-chain'
 import { explorerTx } from '@/features/receipt/receipt'
@@ -11,6 +13,7 @@ import { formatError } from '@/utils/format-error'
 import { shortAddress } from '@/utils/short-address'
 import { formatUnits } from '@/utils/token-units'
 import { formatUtc, useNow } from '@/utils/use-now'
+import { useFlowReport } from '@/features/session/flow-sessions'
 import { trainingDesk, TRAINING_INVITE, type TrainingDesk, type TrainingSession } from './training-desk'
 
 export function TrainingRound({ desk = trainingDesk }: { desk?: TrainingDesk | null }) {
@@ -21,9 +24,8 @@ export function TrainingRound({ desk = trainingDesk }: { desk?: TrainingDesk | n
   return (
     <View style={{ gap: space.l }} testID="training-round">
       <View style={{ gap: space.s }}>
-        <Label tone="accent">Solana devnet</Label>
-        <H1 accessibilityRole="header">Try your own refund</H1>
-        <Body>
+        <H2>Try your own refund</H2>
+        <Body muted>
           Use a training invitation and your wallet to lock a deposit, simulate handing the power bank back, and see the
           refund arrive.
         </Body>
@@ -57,7 +59,7 @@ export function TrainingRound({ desk = trainingDesk }: { desk?: TrainingDesk | n
 function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: string }) {
   const sender = useChainSender()
   const now = useNow()
-  const { colors, space, radius } = useTheme()
+  const { colors, space, radius, type } = useTheme()
   const running = useRef(false)
   const lastAttemptHeight = useRef<bigint | null>(null)
   const [action, setAction] = useState<'prepare' | 'fund' | 'check' | 'return' | null>(null)
@@ -70,6 +72,24 @@ function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: strin
   const [pending, setPending] = useState(false)
   const invite = code.trim().toLowerCase()
   const expired = loan?.status === 'OFFERED' && Date.parse(loan.quoteExpiresAt) <= now
+  useFlowReport(
+    'round',
+    session
+      ? {
+          item: session.assetId,
+          stage:
+            loan?.status === 'RETURNED'
+              ? signature
+                ? 'Refund verified'
+                : 'Returned · refund proof pending'
+              : loan?.status === 'ACTIVE'
+                ? 'Deposit locked · simulate the return'
+                : pending
+                  ? 'Funding unconfirmed · check Solana'
+                  : 'Lock your practice deposit',
+        }
+      : null,
+  )
 
   async function perform(next: NonNullable<typeof action>, run: () => Promise<void>) {
     if (running.current) return
@@ -167,11 +187,13 @@ function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: strin
             maxLength={36}
             style={{
               color: colors.text,
-              borderColor: colors.hairline,
+              ...type.body,
+              borderColor: colors.control,
               borderWidth: 1,
               borderRadius: radius.m,
               minHeight: 48,
               paddingHorizontal: space.m,
+              backgroundColor: colors.surface,
             }}
           />
           <Button
@@ -191,9 +213,17 @@ function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: strin
           <Label muted>
             {loan.assetId} · {loan.status === 'OFFERED' ? 'Training offer' : 'Your training loan'}
           </Label>
-          <Body>{formatUnits(loan.principalRaw, loan.decimals)} DEMO_SKR</Body>
+          <Amount>{formatUnits(loan.principalRaw, loan.decimals)} DEMO_SKR</Amount>
           <Caption muted>Original wallet {shortAddress(borrower, 6)} · Fixed practice deposit</Caption>
           {loan.status === 'OFFERED' ? <Caption muted>Offer expires {formatUtc(loan.quoteExpiresAt)}</Caption> : null}
+          {loan.status === 'OFFERED' && !expired ? (
+            <SignSummary
+              action="Lock practice deposit"
+              amount={formatUnits(loan.principalRaw, loan.decimals)}
+              token="DEMO_SKR · valueless test token"
+              detail={`Comes back to ${shortAddress(borrower, 6)} when the training worker confirms the return.`}
+            />
+          ) : null}
           {loan.status === 'OFFERED' && !expired ? (
             <Button
               testID="training-fund"
@@ -227,7 +257,7 @@ function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: strin
           ) : null}
           {loan.status === 'RETURNED' ? (
             signature ? (
-              <>
+              <Reveal style={{ gap: space.m }}>
                 <Notice tone="success" title="Exact refund verified">
                   {`${formatUnits(loan.principalRaw, loan.decimals)} DEMO_SKR went back to the wallet that funded this loan. The vault paid the same amount once.`}
                 </Notice>
@@ -236,7 +266,7 @@ function BorrowerRound({ desk, borrower }: { desk: TrainingDesk; borrower: strin
                   variant="secondary"
                   onPress={() => void Linking.openURL(explorerTx(signature)).catch(() => undefined)}
                 />
-              </>
+              </Reveal>
             ) : (
               <Notice tone="warn" title="Return recorded · refund proof pending">
                 Check Solana again for the finalized transaction and its exact token movements.

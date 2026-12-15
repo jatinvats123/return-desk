@@ -9,7 +9,10 @@ import { ShowPassButton } from '@/features/pass/show-pass-button'
 export default function ReceiptScreen() {
   const [source] = useState(() => receiptSource())
   return (
-    <Screen testID="receipt-screen" header={<DeskHeader title="Return receipt" />}>
+    <Screen
+      testID="receipt-screen"
+      header={<DeskHeader title="Verify PB-07 refund" subtitle="Published record · read-only" />}
+    >
       <ReceiptView record={RECORDED_RETURN} source={source} />
       {RECORDED_RETURN ? <ShowPassButton loan={RECORDED_RETURN.loan} /> : null}
     </Screen>

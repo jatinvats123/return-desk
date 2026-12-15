@@ -133,7 +133,10 @@ describe('ReceiptView', () => {
       /Could not reach devnet.*recorded receipt only/,
     )
     expect(screen.queryByTestId('receipt-verified')).toBeNull()
-    expect(screen.getByText(/5,?000(\.0+)? DEMO_SKR \(practice tokens\)/)).toBeTruthy()
+    expect(screen.getByTestId('receipt-deposit')).toHaveTextContent(/5,?000(\.0+)?\s*DEMO_SKR/)
+    expect(screen.getByTestId('receipt-deposit')).toHaveTextContent(/Practice tokens/)
+    expect(screen.getByTestId('receipt-refund')).toHaveTextContent(/Recorded refund/)
+    expect(screen.getByTestId('receipt-refund')).not.toHaveTextContent(/Refunded to borrower/)
     getLoan.mockImplementation(async () => ({ ...r.loan }) as never)
     await fireEvent.press(screen.getByTestId('receipt-retry'))
     expect(await screen.findByTestId('receipt-verified')).toBeTruthy()

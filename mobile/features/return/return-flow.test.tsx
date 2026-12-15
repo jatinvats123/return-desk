@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { act, fireEvent, waitFor } from '@testing-library/react-native'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import DeskScreen from '@/app/desk'
+import DeskScreen from '@/app/(tabs)/return'
 import {
   createFixtureLoanReader,
   FIXTURE_BORROWER,

@@ -308,7 +308,7 @@ function NextStep({
           title="Desk staff: Return at desk"
           variant="ghost"
           icon={PackageCheck}
-          onPress={() => router.push('/desk')}
+          onPress={() => router.push('/return')}
         />
       </View>
     </Card>

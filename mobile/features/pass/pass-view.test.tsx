@@ -103,8 +103,7 @@ describe('return pass', () => {
     expect(screen.getByTestId('pass-step-credit')).toHaveTextContent(/Verified transaction/)
     expect(screen.getByTestId('pass-step-returned')).toHaveTextContent(/Loan account record/)
     expect(screen.getByTestId('pass-checked-at')).toHaveTextContent(/Solana devnet/)
-    expect(screen.queryByTestId('pass-link-credit')).toBeNull()
-    await fireEvent.press(screen.getByTestId('pass-toggle-links'))
+    // Explorer links sit at the end of the receipt, after verification.
     expect(screen.getByTestId('pass-link-credit')).toBeTruthy()
     noSigning()
   })

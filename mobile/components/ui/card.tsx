@@ -3,8 +3,13 @@ import { View, type ViewStyle } from 'react-native'
 import { useTheme } from '@/constants/theme'
 import { PressableScale } from './pressable-scale'
 
+/** A primary surface. Use sparingly: a divider and aligned text are often enough. */
 export function Card({
-  children, padded = true, onPress, accessibilityLabel, style,
+  children,
+  padded = true,
+  onPress,
+  accessibilityLabel,
+  style,
 }: PropsWithChildren<{ padded?: boolean; onPress?: () => void; accessibilityLabel?: string; style?: ViewStyle }>) {
   const { colors, radius, space } = useTheme()
   const base: ViewStyle = {
@@ -18,7 +23,12 @@ export function Card({
   }
   if (onPress) {
     return (
-      <PressableScale accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={[base, style]}>
+      <PressableScale
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        onPress={onPress}
+        style={[base, style]}
+      >
         {children}
       </PressableScale>
     )

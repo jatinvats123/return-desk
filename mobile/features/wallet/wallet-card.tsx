@@ -4,13 +4,13 @@ import { LogOut, Wallet } from 'lucide-react-native'
 import { useState } from 'react'
 import { ActivityIndicator, Linking, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Label, Notice } from '@/components/ui'
+import { Badge, Body, BodyStrong, Button, Caption, Notice } from '@/components/ui'
 import { useTheme } from '@/constants/theme'
 import { shortAddress } from '@/utils/short-address'
 import { useWalletAvailability, walletAvailabilityKey } from './use-wallet-availability'
 import { WALLET_MISSING, walletErrorCode, WalletOutcome, walletOutcome } from './wallet-errors'
 
-/** Wallet state for the home screen: checking, disconnected, connected, plus the last request's outcome. */
+/** Wallet state for Settings: checking, disconnected, connected, plus the last request's outcome. Sits in a Section. */
 export function WalletCard() {
   const wallet = useSeekerWallet()
   const availability = useWalletAvailability()
@@ -40,27 +40,24 @@ export function WalletCard() {
 
   if (!wallet.configured) {
     return (
-      <Card>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <ActivityIndicator color={colors.muted} />
-          <Body muted>Checking for a saved wallet…</Body>
-        </View>
-      </Card>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m, padding: space.l }}>
+        <ActivityIndicator color={colors.accent} />
+        <Body muted>Checking for a saved wallet…</Body>
+      </View>
     )
   }
 
   if (wallet.account) {
     return (
-      <Card>
+      <View style={{ padding: space.l, gap: space.m }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-          <Label muted>Wallet</Label>
+          <View style={{ gap: 2, flexShrink: 1 }}>
+            <BodyStrong numberOfLines={1}>{wallet.account.label}</BodyStrong>
+            <Caption muted accessibilityLabel={`Address ${wallet.account.address}`} selectable tabular>
+              {shortAddress(wallet.account.address, 6)}
+            </Caption>
+          </View>
           <Badge tone="positive">Connected · devnet</Badge>
-        </View>
-        <View style={{ gap: 2 }}>
-          <BodyStrong numberOfLines={1}>{wallet.account.label}</BodyStrong>
-          <Caption muted accessibilityLabel={`Address ${wallet.account.address}`} selectable>
-            {shortAddress(wallet.account.address, 6)}
-          </Caption>
         </View>
         {status}
         <Button
@@ -72,17 +69,18 @@ export function WalletCard() {
           loading={wallet.busy}
           onPress={() => void run(() => wallet.disconnect())}
         />
-      </Card>
+      </View>
     )
   }
 
   return (
-    <Card>
+    <View style={{ padding: space.l, gap: space.m }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.s }}>
-        <Label muted>Wallet</Label>
+        <Body muted style={{ flex: 1 }}>
+          Connect a devnet wallet to borrow, or to sign returns as desk staff.
+        </Body>
         <Badge>Not connected</Badge>
       </View>
-      <Body muted>Connect a devnet wallet to borrow, or to sign returns as desk staff.</Body>
       {status}
       {availability === 'none' ? (
         <View style={{ gap: space.s }}>
@@ -104,7 +102,7 @@ export function WalletCard() {
           variant="connect"
           theme={scheme}
           enabled={!wallet.busy}
-          style={{ height: 56, alignSelf: 'stretch' }}
+          style={{ height: 52, alignSelf: 'stretch' }}
           onPress={() => void run(() => wallet.connect())}
         />
       ) : (
@@ -116,6 +114,6 @@ export function WalletCard() {
           onPress={() => void run(() => wallet.connect())}
         />
       )}
-    </Card>
+    </View>
   )
 }

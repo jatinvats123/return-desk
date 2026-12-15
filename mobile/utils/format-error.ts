@@ -10,3 +10,9 @@ export function formatError(error: unknown) {
   }
   return 'Unknown error occurred'
 }
+
+/** Ends a message with a full stop, so a following sentence reads as a new one. */
+export function sentence(text: string) {
+  const trimmed = text.trim()
+  return /[.!?…]$/.test(trimmed) ? trimmed : `${trimmed}.`
+}

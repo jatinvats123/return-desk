@@ -3,7 +3,8 @@ import { isAddress } from '@solana/kit'
 import { BadgeCheck, ClipboardCheck, FilePlus2, Pencil, QrCode, RefreshCw, X } from 'lucide-react-native'
 import { useRef, useState } from 'react'
 import { ActivityIndicator, TextInput, View } from 'react-native'
-import { Badge, Body, BodyStrong, Button, Caption, Card, Label, Notice } from '@/components/ui'
+import { NextUp, SignSummary } from '@/components/sign-summary'
+import { Badge, Body, BodyStrong, Button, Caption, Divider, H2, Notice, Section } from '@/components/ui'
 import { DEFAULT_REFERENCE, TermHours } from '@/constants/desk-config'
 import { tabular, type as typeScale, useTheme } from '@/constants/theme'
 import { QuoteTerms, TermPicker } from '@/features/borrow/borrow-review'
@@ -16,6 +17,7 @@ import { useQuote } from '@/features/quote/use-quote'
 import { VerifiedBorrowRequest, verifyBorrowRequest } from '@/features/request/borrow-request'
 import { returnErrorCode } from '@/features/return/return-program'
 import { StaffState } from '@/features/return/use-return-program'
+import { useReportStage } from '@/features/session/flow-sessions'
 import type { Offer } from '@/generated/chain-client'
 import { formatError } from '@/utils/format-error'
 import { shortAddress } from '@/utils/short-address'
@@ -81,6 +83,17 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
   const request = { deskId: item.deskId, assetId: item.assetId, termHours, reference: DEFAULT_REFERENCE }
   const query = useQuote(gateway ? request : null)
 
+  useReportStage(
+    status.kind === 'done' && status.outcome.kind === 'offered'
+      ? 'Offer ready · the borrower locks the deposit next'
+      : status.kind === 'sending'
+        ? 'Waiting for your wallet'
+        : review
+          ? 'Approve the offer in your wallet'
+          : verified
+            ? 'Request scanned · review fresh terms'
+            : 'Scan the borrower’s request',
+  )
   if (!gateway) return null
   const quote = query.data ?? undefined
   const trimmed = borrower.trim()
@@ -218,11 +231,12 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
   if (status.kind === 'done' && status.outcome.kind === 'offered') {
     const loan = status.outcome.loan
     return (
-      <View testID="offer-created">
+      <View testID="offer-created" style={{ gap: space.m }}>
         <Notice tone="success" title="Offer ready onchain">
           {`${item.assetId} is offered to ${shortAddress(loan.borrower!, 6)} for ${loan.termHours} hours until ${formatUtc(loan.quoteExpiresAt!)}. ` +
             "The borrower's open request screen picks it up (or they tap Check for offer). They review and lock the deposit with their own signature."}
         </Notice>
+        <NextUp who="Borrower" action="Lock the deposit on their phone" />
       </View>
     )
   }
@@ -233,7 +247,10 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
 
   return (
     <View testID="offer-builder" style={{ gap: space.l }}>
-      <Label muted>Prepare an offer</Label>
+      <View style={{ gap: space.xs }}>
+        <H2>Prepare an offer</H2>
+        <Body muted>Scan the QR on the borrower’s phone, then approve fresh terms.</Body>
+      </View>
 
       {scanning ? (
         <View testID="offer-scanner" style={{ gap: space.s }}>
@@ -254,7 +271,7 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
         <Button
           testID="offer-scan"
           title="Scan borrower request"
-          variant="secondary"
+          variant={trimmed ? 'secondary' : 'primary'}
           icon={QrCode}
           fill
           disabled={locked}
@@ -306,10 +323,10 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
           minHeight: 52,
           paddingHorizontal: space.m,
           borderRadius: radius.m,
-          borderWidth: 1.5,
-          borderColor: colors.hairline,
+          borderWidth: 1,
+          borderColor: colors.control,
           color: colors.text,
-          backgroundColor: colors.background,
+          backgroundColor: colors.surface,
         }}
       />
       <TermPicker
@@ -323,7 +340,7 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
       />
       {query.isPending ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-          <ActivityIndicator />
+          <ActivityIndicator color={colors.accent} />
           <Body muted>Getting a quote…</Body>
         </View>
       ) : query.isError ? (
@@ -365,31 +382,39 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
           />
         </View>
       ) : review ? (
-        <View testID="offer-approval">
-          <Card>
-            <Label muted>Approve this offer · fresh terms</Label>
-            <ApprovalRow
-              label="Deposit the borrower locks"
-              value={`${formatUnits(review.quote.principalRaw, review.quote.decimals)} ${review.quote.testAsset}`}
-              testID="approval-principal"
-            />
-            <Caption muted style={tabular}>
-              {`${review.quote.principalRaw} atomic units · valueless devnet practice token · policy ${review.quote.policyVersion}`}
-            </Caption>
-            <ApprovalRow label="Borrower wallet (refund goes here)" value={review.borrower} testID="approval-wallet" />
-            <Caption testID="approval-source" muted>
-              {review.request
-                ? `From the verified borrower request (asked for ${review.request.termHours} hours).`
-                : 'Entered manually. Confirm the address with the borrower.'}
-            </Caption>
-            <ApprovalRow label="Term" value={`${review.termHours} hours from locking`} testID="approval-term" />
-            <ApprovalRow
-              label="Offer expires"
-              value={`${formatUtc(review.quote.expiresAt)} (${reviewExpired ? 'expired' : `in ${formatDuration(Date.parse(review.quote.expiresAt) - now)}`})`}
-              testID="approval-expiry"
-            />
-            <Caption muted>{`Item ${item.assetId} · desk ${item.deskId} · Solana devnet`}</Caption>
-          </Card>
+        <View testID="offer-approval" style={{ gap: space.l }}>
+          <Section title="Approve this offer · fresh terms">
+            <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}>
+              <ApprovalRow
+                label="Deposit the borrower locks"
+                value={`${formatUnits(review.quote.principalRaw, review.quote.decimals)} ${review.quote.testAsset}`}
+                detail={`${review.quote.principalRaw} atomic units · valueless devnet practice token · policy ${review.quote.policyVersion}`}
+                testID="approval-principal"
+              />
+              <Divider />
+              <ApprovalRow
+                label="Borrower wallet (refund goes here)"
+                value={review.borrower}
+                testID="approval-wallet"
+              />
+              <Caption testID="approval-source" muted style={{ paddingBottom: space.s }}>
+                {review.request
+                  ? `From the verified borrower request (asked for ${review.request.termHours} hours).`
+                  : 'Entered manually. Confirm the address with the borrower.'}
+              </Caption>
+              <Divider />
+              <ApprovalRow label="Term" value={`${review.termHours} hours from locking`} testID="approval-term" />
+              <Divider />
+              <ApprovalRow
+                label="Offer expires"
+                value={`${formatUtc(review.quote.expiresAt)} (${reviewExpired ? 'expired' : `in ${formatDuration(Date.parse(review.quote.expiresAt) - now)}`})`}
+                testID="approval-expiry"
+              />
+              <Caption muted style={{ paddingVertical: space.s }}>
+                {`Item ${item.assetId} · desk ${item.deskId} · Solana devnet`}
+              </Caption>
+            </View>
+          </Section>
           {reviewStale || reviewExpired || requestLapsed ? (
             <View testID="offer-review-stale" style={{ gap: space.s }}>
               <Notice
@@ -402,7 +427,13 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
               </Notice>
             </View>
           ) : null}
-          <View style={{ gap: space.s, marginTop: space.s }}>
+          <View style={{ gap: space.m }}>
+            <SignSummary
+              action="Create offer for this borrower"
+              amount={formatUnits(review.quote.principalRaw, review.quote.decimals)}
+              token={`${review.quote.testAsset} · the deposit they lock`}
+              detail="Your signature moves no tokens. The borrower locks the deposit with their own signature."
+            />
             <Button
               testID="offer-create"
               title="Approve and create offer"
@@ -445,13 +476,29 @@ export function OfferBuilder({ item, staff }: { item: DeskCode; staff: StaffStat
   )
 }
 
-function ApprovalRow({ label, value, testID }: { label: string; value: string; testID?: string }) {
+function ApprovalRow({
+  label,
+  value,
+  detail,
+  testID,
+}: {
+  label: string
+  value: string
+  detail?: string
+  testID?: string
+}) {
+  const { space } = useTheme()
   return (
-    <View testID={testID} style={{ gap: 2, paddingVertical: 2 }}>
-      <Label muted>{label}</Label>
+    <View testID={testID} style={{ gap: 2, paddingVertical: space.s }}>
+      <Caption muted>{label}</Caption>
       <BodyStrong style={tabular} selectable>
         {value}
       </BodyStrong>
+      {detail ? (
+        <Caption muted style={tabular}>
+          {detail}
+        </Caption>
+      ) : null}
     </View>
   )
 }

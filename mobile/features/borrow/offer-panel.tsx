@@ -3,9 +3,11 @@ import { Lock, RefreshCw } from 'lucide-react-native'
 import { useRef, useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { useSeekerWallet } from '@/components/seeker-wallet-provider'
-import { Body, BodyStrong, Button, Caption, Card, Label, Notice } from '@/components/ui'
+import { Reveal } from '@/components/reveal'
+import { SignSummary } from '@/components/sign-summary'
+import { Body, Button, Caption, Divider, Field, Notice, Section } from '@/components/ui'
 import { DESKS } from '@/constants/desk-config'
-import { tabular, useTheme } from '@/constants/theme'
+import { useTheme } from '@/constants/theme'
 import { FundOutcome } from '@/features/chain/chain-gateway'
 import { useChain, useChainActionsEnabled, useChainSender } from '@/features/chain/use-chain'
 import { DeskCode } from '@/features/intake/desk-code'
@@ -44,7 +46,7 @@ export function OfferPanel({
   /** The borrower's own verified request this offer answers, so any change the desk made is spelled out. */
   request?: VerifiedBorrowRequest | null
 }) {
-  const { space } = useTheme()
+  const { colors, space } = useTheme()
   const gateway = useChain()
   const actions = useChainActionsEnabled()
   const sender = useChainSender()
@@ -68,7 +70,7 @@ export function OfferPanel({
   if (loan.isPending) {
     return (
       <View testID="offer-loading" style={{ flexDirection: 'row', alignItems: 'center', gap: space.m }}>
-        <ActivityIndicator />
+        <ActivityIndicator color={colors.accent} />
         <Body muted>Reading the onchain offer…</Body>
       </View>
     )
@@ -88,12 +90,15 @@ export function OfferPanel({
 
   if (status.kind === 'done' && status.outcome.kind === 'active' && status.reviewed.borrower === account?.address) {
     return (
-      <View testID="fund-active" style={{ gap: space.s }}>
-        <Notice tone={status.outcome.verified ? 'success' : 'warn'} title={status.outcome.verified ? 'Deposit locked' : 'Active onchain · balance review'}>
+      <Reveal testID="fund-active" style={{ gap: space.s }}>
+        <Notice
+          tone={status.outcome.verified ? 'success' : 'warn'}
+          title={status.outcome.verified ? 'Deposit locked' : 'Active onchain · balance review'}
+        >
           {`Due back ${formatUtc(status.outcome.loan.dueAt!)} at ${DESKS[item.deskId]?.returnPoint}. ${status.outcome.detail}`}
         </Notice>
         <ShowPassButton loan={status.outcome.loan} />
-      </View>
+      </Reveal>
     )
   }
 
@@ -103,7 +108,7 @@ export function OfferPanel({
         <Notice tone="info" title="No offer yet">
           {account
             ? `Desk staff prepare each deposit offer for one wallet. Show them your borrowing request below, or ask them to type ${shortAddress(account.address, 6)} for ${item.assetId}.`
-            : 'Connect your wallet on the home screen, then ask desk staff to prepare an offer.'}
+            : 'Connect your wallet, then ask desk staff to prepare an offer.'}
         </Notice>
         {account ? (
           <Button
@@ -124,7 +129,7 @@ export function OfferPanel({
         <Notice tone="info" title={mine ? 'You have this unit' : 'Already lent out'}>
           {mine
             ? `Return it at ${DESKS[item.deskId]?.returnPoint} by ${formatUtc(offer.dueAt!)}.`
-            : 'This unit is out on another loan, so it cannot be funded now. You can still sign the practice check-in below, or see a real return from the home screen.'}
+            : 'This unit is out on another loan, so it cannot be funded now. You can still sign the practice check-in below, or see a real return in Practice.'}
         </Notice>
       </View>
     )
@@ -212,31 +217,47 @@ export function OfferPanel({
     }
   }
 
-  const units = `${formatUnits(offer.principalRaw, offer.decimals)} ${gateway.testAssetForMint(offer.mint!)}`
+  const symbol = gateway.testAssetForMint(offer.mint!)
+  const amount = formatUnits(offer.principalRaw, offer.decimals)
+  const units = `${amount} ${symbol}`
   const vault = gateway.client.vaultAddress(gateway.client.loanAddress(offer.assetId, offer.loanId)).toBase58()
 
   return (
     <View testID="offer-panel" style={{ gap: space.l }}>
-      <Card>
-        <Label muted>Onchain offer · what your wallet signs</Label>
-        <Row label="Deposit to lock" value={units} testID="offer-principal" />
-        <Caption muted style={tabular}>
-          {offer.principalRaw} atomic units · {offer.termHours} hours from locking · offer expires{' '}
-          {formatUtc(offer.quoteExpiresAt!)} (chain time)
-        </Caption>
-        <Row label="Network" value="Solana devnet (genesis pinned)" />
-        <Row label="Program" value={shortAddress(offer.programId!, 6)} />
-        <Row label="Desk worker (authority)" value={shortAddress(offer.worker!, 6)} />
-        <Row
-          label="Test token mint"
-          value={`${gateway.testAssetForMint(offer.mint!)} · ${shortAddress(offer.mint!, 6)}`}
-        />
-        <Row label="Locked in loan vault" value={shortAddress(vault, 6)} />
-        <Row label="Refund destination" value={`Your wallet ${shortAddress(offer.borrower!, 6)}`} />
-        <Caption muted>
-          Policy {offer.policyVersion} · terms {shortAddress(offer.termsDigest!, 6)}
-        </Caption>
-      </Card>
+      <Section title="Onchain offer · what your wallet signs">
+        <View style={{ paddingHorizontal: space.l, paddingVertical: space.s }}>
+          <Field
+            label="Deposit to lock"
+            value={units}
+            strong
+            testID="offer-principal"
+            detail={`${offer.principalRaw} atomic units`}
+          />
+          <Divider />
+          <Field label="Back on return" value={`The same ${units}`} />
+          <Divider />
+          <Field
+            label="Term"
+            value={`${offer.termHours} hours from locking`}
+            detail={`Offer expires ${formatUtc(offer.quoteExpiresAt!)} (chain time)`}
+          />
+          <Divider />
+          <Field label="Refund destination" value={`Your wallet ${shortAddress(offer.borrower!, 6)}`} />
+          <Divider />
+          <Field label="Network" value="Solana devnet (genesis pinned)" />
+          <Divider />
+          <Field label="Program" value={shortAddress(offer.programId!, 6)} />
+          <Divider />
+          <Field label="Desk worker (authority)" value={shortAddress(offer.worker!, 6)} />
+          <Divider />
+          <Field label="Test token mint" value={`${symbol} · ${shortAddress(offer.mint!, 6)}`} />
+          <Divider />
+          <Field label="Locked in loan vault" value={shortAddress(vault, 6)} />
+          <Caption muted style={{ paddingVertical: space.s }}>
+            Policy {offer.policyVersion} · terms {shortAddress(offer.termsDigest!, 6)}
+          </Caption>
+        </View>
+      </Section>
 
       {request ? <RequestComparison offer={offer} request={request} units={units} /> : null}
 
@@ -270,7 +291,13 @@ export function OfferPanel({
           />
         </View>
       ) : (
-        <View style={{ gap: space.s }}>
+        <View style={{ gap: space.m }}>
+          <SignSummary
+            action="Lock deposit in the loan vault"
+            amount={amount}
+            token={`${symbol} · valueless test token`}
+            detail={`Comes back to ${shortAddress(offer.borrower!, 6)} when desk staff confirm the return.`}
+          />
           <Button
             testID="fund-offer"
             title="Lock deposit and borrow"
@@ -294,21 +321,15 @@ function RequestComparison({ offer, request, units }: { offer: Loan; request: Ve
   const changed = offer.termHours !== request.termHours
   return (
     <View testID="offer-vs-request">
-      <Notice tone={changed ? 'warn' : 'success'} title={changed ? 'Changed from your request' : 'Offer received for your request'}>
+      <Notice
+        tone={changed ? 'warn' : 'success'}
+        title={changed ? 'Changed from your request' : 'Offer received for your request'}
+      >
         {(changed
           ? `Term: the desk offered ${offer.termHours} hours; you asked for ${request.termHours} hours. Sign only if you accept ${offer.termHours} hours.`
           : `Term: ${offer.termHours} hours, as you asked.`) +
           `\nDeposit: ${units}, set by the desk from fresh CoinGecko-based terms. Your request named no amount.`}
       </Notice>
-    </View>
-  )
-}
-
-function Row({ label, value, testID }: { label: string; value: string; testID?: string }) {
-  return (
-    <View testID={testID} style={{ gap: 2, paddingVertical: 2 }}>
-      <Label muted>{label}</Label>
-      <BodyStrong style={tabular}>{value}</BodyStrong>
     </View>
   )
 }

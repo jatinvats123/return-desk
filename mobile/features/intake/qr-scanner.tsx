@@ -1,5 +1,5 @@
 import { CameraView, useCameraPermissions } from 'expo-camera'
-import { Camera, Settings } from 'lucide-react-native'
+import { Camera, ScanLine, Settings } from 'lucide-react-native'
 import { useEffect, useMemo } from 'react'
 import { ActivityIndicator, Linking, View } from 'react-native'
 import { Body, Button, Notice } from '@/components/ui'
@@ -39,8 +39,23 @@ export function QrScanner({
 
   if (!permission.granted) {
     return permission.canAskAgain ? (
-      <View testID="scanner-ask" style={{ gap: space.s }}>
-        <Body muted>{purpose}</Body>
+      <View
+        testID="scanner-ask"
+        style={{
+          gap: space.m,
+          padding: space.l,
+          alignItems: 'center',
+          borderRadius: radius.l,
+          borderWidth: 1,
+          borderStyle: 'dashed',
+          borderColor: colors.control,
+          backgroundColor: colors.surface,
+        }}
+      >
+        <ScanLine size={36} color={colors.accent} strokeWidth={1.6} />
+        <Body muted center>
+          {purpose}
+        </Body>
         <Button
           testID="scanner-allow"
           title="Allow camera"
